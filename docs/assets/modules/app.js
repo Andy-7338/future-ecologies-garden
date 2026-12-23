@@ -7,7 +7,7 @@ import {PathView} from './path-view.js';
 import {bindInput} from './input.js';
 import {bindPlants} from './plant-input.js';
 import {showPlant,library,filterPlants} from './plant-library.js';
-import {duskMinute} from './solar.js';
+import {duskMinute,clockText} from './solar.js';
 import {BASE_SITE} from './site.js';
 import {pieces,EQUIPMENT} from './pieces.js';
 import {cropsFor,PLANTS} from './plants.js';
@@ -21,6 +21,23 @@ class Garden extends Edits {
     this.designs=new Designs(this);
     this.path=new PathView(this);
     bindInput(this);bindPlants(this);
+    // The WebGL renderer restores its own context. A stationary editor
+    // also needs a fresh frame, shadow maps and any pending thumbnails.
+    this.view.canvas.addEventListener('webglcontextlost',event=>{
+      event.preventDefault();
+      this.view.contextLost=true;
+      this.stop();this.abortPointer();this.path.pointers.clear();
+      this.view.canvas.inert=true;
+      $('#loading').textContent='Restoring the 3D view… Your layout is still here. You can save it from Designs.';
+      $('#loading').hidden=false;
+    });
+    this.view.canvas.addEventListener('webglcontextrestored',()=>{
+      this.view.contextLost=false;
+      this.view.shadowDirty=true;
+      $('#loading').hidden=true;
+      this.render();
+      this.view.resize();
+    });
     document.addEventListener('click',e=>{
       const b=e.target.closest('button,[data-action]');
       if(!e.target.closest('#project'))this.projectMenu(false);
@@ -31,6 +48,11 @@ class Garden extends Edits {
       else if(b.dataset.action)this.action(b.dataset.action);
     });
     document.addEventListener('change',e=>this.change(e.target));
+    // Native date and time controls can focus a shadow input. WebKit
+    // reports focus in capture even when focusin does not bubble out.
+    document.addEventListener('focus',e=>{
+      if(this.ui.playing&&e.target.matches('#clock,#date'))this.stop();
+    },true);
     document.addEventListener('input',e=>{
       const n=e.target;
       if(n.id==='label-text'||n.id==='rename-text') {
@@ -119,7 +141,7 @@ class Garden extends Edits {
     if(tool==='generate'){this.beginPreview('new');return;}
     if(u.tool==='zones'&&tool!=='zones')this.exitPlan();
     if(tool==='zones'&&u.tool!=='zones') {
-      this.priorCamera={top:v.top,zoom:v.zoom,quarter:v.quarter,panX:v.panX,panY:v.panY,focusPlot:v.focusPlot};
+      this.priorCamera=v.frame();
       v.top=true;v.quarter=0;v.fit(true);
     }
     const patch=tool==='zones'?u.patch:null;
@@ -157,10 +179,14 @@ class Garden extends Edits {
     const field=n.dataset.field,u=this.ui,v=this.view;
     if(field==='plantType'){u.plantType=n.value;filterPlants(this);return;}
     if(n.matches('input[type=number],input[type=date],input[type=time]')&&(!n.validity.valid||!n.value)) {
-      n.reportValidity();n.value=n.defaultValue;return;
+      // Sun controls change without replacing the panel. Their original
+      // HTML defaults may be hours or years behind the displayed study.
+      n.reportValidity();
+      n.value=n.id==='date'?v.iso:n.id==='clock'?clockText(v.minutes):n.defaultValue;
+      return;
     }
     if(n.id==='date'){
-      this.time(n.value,v.minutes);
+      this.time(n.value,Math.floor(v.minutes));
       if(u.compactSun)$('[data-detail=sun-more]').open=false;
       return;
     }

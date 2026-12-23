@@ -98,11 +98,12 @@ export class GardenLights{
       this.spots.push(light);
     }
   }
-  layout(doc,visible){
-    if(doc.objects===this.objects&&this.site===doc.site&&this.visible===visible)return;
-    this.objects=doc.objects;this.site=doc.site;this.visible=visible;
+  layout(doc,visible,changes={}){
+    const skyChanged=this.site!==doc.site||this.visible!==visible||visible&&changes.layout;
+    if(!skyChanged&&!(visible&&changes.fixtures))return;
+    this.site=doc.site;this.visible=visible;
     const objects=visible?doc.objects:[];
-    occlusion(this.sky,objects,doc.site);
+    if(skyChanged)occlusion(this.sky,objects,doc.site);
     const c=reset(this.pools);
     c.globalCompositeOperation='lighter';
     const pergolas=objects.filter(o=>o.kind==='pergola');

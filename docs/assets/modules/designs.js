@@ -23,6 +23,20 @@ function errorMessage(error){
   if(!n||!n.closest('dialog[open]'))return;
   n.textContent=error.message;n.hidden=false;n.scrollIntoView({block:'nearest'});
 }
+// Limit thumbnail decoding and event work to one page of cards. All saved
+// versions remain available in the linked comparison selectors.
+const PAGE_SIZE=24;
+function pageControls(n,page) {
+  if(n<=PAGE_SIZE)return '';
+  const count=Math.ceil(n/PAGE_SIZE);
+  const ranges=Array.from({length:count},(_,i)=>
+    '<option value="'+i+'"'+(i===page?' selected':'')+'>'+(1+i*PAGE_SIZE)+'–'+Math.min(n,(i+1)*PAGE_SIZE)+'</option>');
+  return '<nav class="design-pages" aria-label="Saved design pages">'+
+    square('db-previous','Previous designs','back',page===0?'disabled':'')+
+    '<select aria-label="Show saved designs">'+ranges.join('')+'</select>'+
+    square('db-next','Next designs','next',page===count-1?'disabled':'')+'</nav>';
+}
+const countText=(n,noun)=>n+' '+noun+(n===1?'':'s');
 function savedCard(record,i) {
   const {name,objects}=record.data.doc,{beds,seats,plants}=counts(objects);
   const title=escapeText(name),img=record.thumbnail;
@@ -31,7 +45,7 @@ function savedCard(record,i) {
   return '<article class="design-card" aria-label="'+title+'">'+preview+
     '<div class="design-detail"><h3 dir="auto">'+title+'</h3>'+
     '<small>'+escapeText(dateFormat.format(record.updatedAt))+'</small>'+
-    '<p class="design-counts numeric">'+beds+' beds · '+plants+' plants · '+seats+' seats</p>'+
+    '<p class="design-counts numeric">'+[countText(beds,'bed'),countText(plants,'plant'),countText(seats,'seat')].join(' · ')+'</p>'+
     '<div class="design-commands">'+button('db-open-'+i,'Open','','primary','aria-label="Open '+title+'"')+
     button('db-compare-'+i,'Compare','compare','outline','aria-label="Compare '+title+'"')+
     square('db-manage-'+i,'Manage '+title,'more')+'</div></div></article>';
@@ -41,7 +55,7 @@ export class Designs {
   constructor(app){
     this.app=app;
     this.branches=new WeakMap([[app.doc,{clean:app.doc}]]);
-    this.records=[];
+    this.records=[];this.page=0;
   }
   // An undo can move between a loaded example, a generated alternative
   // and a named design. Each branch has its own save destination.
@@ -86,20 +100,24 @@ export class Designs {
     try{records=await savedDesigns();}
     catch(error){warning=error.message;}
     if(!d.open||!loading.isConnected)return;
-    this.records=records;
+    this.records=records;this.page=0;
     this.unavailable=warning;
     if(action==='designs'||warning)this.gallery();
     else this.saveForm(action==='save-copy');
   }
   gallery(message=''){
     const n=this.records.length;
+    this.page=Math.max(0,Math.min(this.page,Math.ceil(n/PAGE_SIZE)-1));
+    const offset=this.page*PAGE_SIZE;
+    const visible=this.records.slice(offset,offset+PAGE_SIZE);
     const label=this.dirty?'Unsaved changes':this.active.id?'Saved':this.active.name?'Opened from file':'Current design';
     const current='<div class="design-working"><div class="design-title"><span class="field-label">'+label+'</span>'+
       '<h3 dir="auto">'+escapeText(this.name)+'</h3></div><div class="design-commands">'+
       (this.unavailable?'':button('db-save',this.active.id?'Save changes':'Save design','save','primary')+
         (this.active.id?button('db-copy','Save a copy','copy','outline'):''))+'</div></div>';
     const cards=n?'<h3 class="design-heading">Saved designs <span>'+n+'</span></h3>'+
-      '<div class="design-grid">'+this.records.map(savedCard).join('')+'</div>':
+      pageControls(n,this.page)+
+      '<div class="design-grid">'+visible.map((r,i)=>savedCard(r,offset+i)).join('')+'</div>':
       this.unavailable?'':'<div class="no-designs"><h3>No saved designs yet</h3>'+
       '<p>Save your first layout, then try another idea. Compare them here without changing either one.</p></div>';
     const d=modal('Your designs',current+alertBox+
@@ -114,7 +132,19 @@ export class Designs {
     }
     key(d,'file',()=>this.pickFile());
     key(d,'download',()=>this.download(this.current));
-    this.records.forEach((record,i)=>{
+    if(n>PAGE_SIZE){
+      const select=d.querySelector('.design-pages select');
+      const jump=page=>{
+        this.page=page;
+        this.gallery();
+        d.querySelector('.design-pages select').focus();
+      };
+      select.onchange=()=>jump(Number(select.value));
+      key(d,'previous',()=>jump(this.page-1));
+      key(d,'next',()=>jump(this.page+1));
+    }
+    visible.forEach((record,j)=>{
+      const i=offset+j;
       key(d,'open-'+i,()=>this.open(record.data,record));
       key(d,'compare-'+i,()=>compareDesigns(this,record));
       key(d,'manage-'+i,()=>this.manage(record));
@@ -197,7 +227,7 @@ export class Designs {
       const item=await this.write(d,()=>updateDesign(record,designData(record.data.doc,record.data.view,title),record.thumbnail));
       if(!item){input.focus();return;}
       this.syncBranches(record,item);
-      this.records=[item,...this.records.filter(r=>r!==record)];
+      this.records=[item,...this.records.filter(r=>r!==record)];this.page=0;
       this.gallery('Renamed “'+name+'” to “'+title+'”.');
     };
     this.editField(input,rename);

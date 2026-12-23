@@ -21,16 +21,19 @@ export function daylight(site,iso) {
   calendar.set(key,samples);
   return samples;
 }
-function blocks(o,x,y,z,dx,dz) {
-  const {w,h}=footprint(o),x0=o.x*.5,z0=o.z*.5,x1=x0+w*.5,z1=z0+h*.5;
+// Reuse the same obstacle bounds for every daylight sample in a check.
+// Keep these local since the generator can move objects between checks.
+function obstacle(o) {
+  const {w,h}=footprint(o),x0=o.x*.5,z0=o.z*.5;
   const piece=pieceSpec(o);
-  if(piece?.overhead) {
-    const a=x+(piece.height-y)*dx,b=z+(piece.height-y)*dz;
-    if(a<x0||a>x1||b<z0||b>z1||piece.height<y)return 0;
-    return o.kind==='pergola'?.66:1;
+  return {x0,z0,x1:x0+w*.5,z1:z0+h*.5,height:piece?.height??plantHeight(o),
+    roof:piece?.overhead?(o.kind==='pergola'?.66:1):0,rim:MODULES[o.kind]?.height};
+}
+function blocks({x0,z0,x1,z1,height,roof,rim},x,y,z,dx,dz) {
+  if(roof) {
+    const a=x+(height-y)*dx,b=z+(height-y)*dz;
+    return a<x0||a>x1||b<z0||b>z1?0:roof;
   }
-  const height=piece?.height??plantHeight(o);
-  if(height<=y)return 0;
   let min=0,max=height-y;
   for(const [p,delta,a,b] of [[x,dx,x0,x1],[z,dz,z0,z1]]) {
     if(Math.abs(delta)<1e-8) {if(p<a||p>b)return 0;continue;}
@@ -38,18 +41,23 @@ function blocks(o,x,y,z,dx,dz) {
     min=Math.max(min,Math.min(A,B));max=Math.min(max,Math.max(A,B));
     if(min>max)return 0;
   }
-  return !piece && min+y>MODULES[o.kind].height?.56:1;
+  return rim!==undefined&&min+y>rim?.56:1;
 }
 export function sunHours(doc,o,iso='2026-06-21') {
   const {w,h}=footprint(o),x=o.x*.5+w*.25,z=o.z*.5+h*.25;
   const y=MODULES[o.kind]?.height??.7;
+  const obstacles=[];
+  for(const other of doc.objects){
+    if(other===o||o.id!=null&&other.id===o.id)continue;
+    const shape=obstacle(other);
+    if(shape.height>y||shape.roof&&shape.height===y)obstacles.push(shape);
+  }
   let total=0;
   for(const {dx,dz,shade} of daylight(doc.site,iso)) {
     // Translation of the ground shadow onto the receiving plane.
     if(shade.some(poly=>contains(poly,x-y*dx,z-y*dz)))continue;
     let light=1;
-    for(const other of doc.objects) {
-      if(other===o||o.id!=null&&other.id===o.id)continue;
+    for(const other of obstacles) {
       light*=1-blocks(other,x,y,z,dx,dz);
       if(!light)break;
     }

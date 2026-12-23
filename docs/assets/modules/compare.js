@@ -51,9 +51,15 @@ export function compareDesigns(library,record) {
   const [camera,other]=views,date=get('[type=date]'),range=get('#pair-minutes');
   const selected=i=>items[indices[i]];
   const observer=new ResizeObserver(schedule);
+  function restore(){
+    for(const v of views)v.shadowDirty=true;
+    schedule();
+  }
+  app.view.canvas.addEventListener('webglcontextrestored',restore);
   function cleanup(){
     if(disposed)return;
     disposed=true;observer.disconnect();cancelAnimationFrame(frame);
+    app.view.canvas.removeEventListener('webglcontextrestored',restore);
     for(const v of views)v.dispose();
     d.onclose=null;delete d.dataset.rendered;
     if(!d.open)d.replaceChildren();
@@ -64,11 +70,10 @@ export function compareDesigns(library,record) {
   }
   function draw(){
     frame=0;
-    if(disposed||!d.open||!camera.canvas.isConnected)return;
+    if(disposed||app.view.contextLost||!d.open||!camera.canvas.isConnected)return;
     const w=camera.canvas.clientWidth,h=camera.canvas.clientHeight;
     if(w<2||h<2)return;
-    const {zoom,panX,panY,quarter,top,focusPlot}=camera;
-    Object.assign(other,{zoom,panX,panY,quarter,top,focusPlot});
+    Object.assign(other,camera.frame());
     try{
       views.forEach((v,i)=>{
         const {doc}=selected(i).data;

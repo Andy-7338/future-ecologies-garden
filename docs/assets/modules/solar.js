@@ -3,7 +3,8 @@ import { CAMPUS, buildings } from './site.js';
 export const STUDY_DAYS=['03-21','06-21','09-21','12-21'];
 export const DEG=Math.PI/180;
 export const clockText=m=>[Math.floor(m/60),Math.floor(m%60)].map(n=>String(n).padStart(2,'0')).join(':');
-export const dayText=iso=>new Intl.DateTimeFormat('en-GB',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(iso+'T00:00:00Z'));
+const dateFormat=new Intl.DateTimeFormat('en-GB',{month:'short',day:'numeric',timeZone:'UTC'});
+export const dayText=iso=>dateFormat.format(new Date(iso+'T00:00:00Z'));
 
 // NOAA General Solar Position Calculations. Input is the Shanghai wall
 // clock, independent of the computer's time zone. No refraction correction.

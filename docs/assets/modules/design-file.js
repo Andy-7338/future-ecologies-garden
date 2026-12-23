@@ -1,9 +1,9 @@
 import {N,MODULES,ZONES,insidePlot} from './site.js';
 import {EQUIPMENT,isCover,sizeError} from './pieces.js';
-import {MIXES,PLANTS,plantError} from './plants.js';
-import {FIGURES,roofPoint,cleanLabel} from './marks.js';
+import {MIXES,PLANTS,plantError,cropsFor} from './plants.js';
+import {FIGURES,roofPoint,cleanLabel,MAX_LABELS} from './marks.js';
 import {stakeError} from './stakes.js';
-import {placement} from './access.js';
+import {arrangementError} from './access.js';
 import {DEFAULTS} from './layouts.js';
 
 // Only serializable project data goes into a design file. Library IDs,
@@ -27,9 +27,8 @@ export function nextName(name,records) {
 }
 export function cameraState(app) {
   const v=app.view,u=app.ui;
-  // A zoning tool temporarily switches to plan. Retain the designer's
-  // actual camera rather than the temporary painting view.
-  const source=(u.tool==='zones'&&app.priorCamera)||v;
+  // Zoning and pin placement both use temporary cameras.
+  const source=app.path?.savedFrame||(u.tool==='zones'&&app.priorCamera)||v;
   const {top,quarter,focusPlot,zoom,panX,panY}=source;
   return {top,quarter,focusPlot,zoom,panX,panY,iso:v.iso,minutes:Math.floor(v.minutes),
     people:u.people,showLabels:u.showLabels,grid:u.grid,...(u.lamps===false?{lamps:false}:{})};
@@ -83,6 +82,7 @@ function validateObject(o){
   check(insidePlot(o),'placement');
   if(!bed)return;
   check(list(o.plants,128)&&bool(o.productive)&&(o.scheme===''||known(PLANTS,o.scheme)||known(MIXES,o.scheme)),'planter');
+  check(cropsFor(o.scheme).every(k=>PLANTS[k].beds.includes(o.kind)),'planting for this bed size');
   if(o.stakes!==undefined){
     check(list(o.stakes,32),'solar stakes');
     for(const [i,p] of o.stakes.entries()){
@@ -109,7 +109,7 @@ export function validateDesign(data) {
   fields(doc.site,['north','east','west'],'site');
   check(num(doc.site.north,-180,180)&&num(doc.site.east,0,100)&&num(doc.site.west,0,100),'site settings');
   check(int(doc.next,1,1e9)&&list(doc.grid,N)&&doc.grid.length===N&&record(doc.patches)&&
-    Object.keys(doc.patches).length<=N&&list(doc.objects,N)&&list(doc.labels,4096),'layout size');
+    Object.keys(doc.patches).length<=N&&list(doc.objects,N)&&list(doc.labels,MAX_LABELS),'layout size');
   const ids=new Set();
   function unique(item){
     check(record(item)&&int(item.id,1,doc.next-1)&&!ids.has(item.id),'layout ID');
@@ -125,10 +125,7 @@ export function validateDesign(data) {
     unique(o);validateObject(o);
     if(o.assembly!==undefined)check(int(o.assembly,1,doc.next-1),'group ID');
   }
-  // Existing objects may be locked. Ignore just those locks while checking
-  // the complete arrangement for collision, headroom and access problems.
-  const unlocked={...doc,patches:Object.fromEntries(Object.entries(doc.patches).map(([k,v])=>[k,{...v,locked:false}]))};
-  for(const o of doc.objects)check(!placement(unlocked,o,o.id),'object arrangement');
+  check(!arrangementError(doc),'object arrangement');
   for(const l of doc.labels) {
     unique(l);
     fields(l,['id','x','z','text'],'area label');

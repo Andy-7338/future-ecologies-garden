@@ -74,9 +74,19 @@ const observers=new WeakMap();
 export function illustrations(root,renderer) {
   const prior=observers.get(root);
   prior?.disconnect();
+  const images=root.querySelectorAll('img[data-thumb]');
+  if(!images.length){observers.delete(root);return;}
   function draw(image) {
     const key=image.dataset.thumb;
-    if(!cache.has(key))cache.set(key,thumbnail(renderer,key));
+    if(!cache.has(key)){
+      if(renderer.getContext().isContextLost()){
+        renderer.domElement.addEventListener('webglcontextrestored',()=>{
+          if(image.isConnected)draw(image);
+        },{once:true});
+        return;
+      }
+      cache.set(key,thumbnail(renderer,key));
+    }
     image.src=cache.get(key);
   }
   const lazy=new IntersectionObserver(entries=>{
@@ -86,7 +96,7 @@ export function illustrations(root,renderer) {
     }
   },{rootMargin:'90px'});
   observers.set(root,lazy);
-  for(const image of root.querySelectorAll('img[data-thumb]')) {
+  for(const image of images) {
     if(!cache.has(image.dataset.thumb)&&image.closest('.plants,.library-grid'))lazy.observe(image);
     else draw(image);
   }

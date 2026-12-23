@@ -25,7 +25,11 @@ export function paintSurface(view,ui) {
   const {doc,mode,overlayMesh}=view,c=view.overlay.getContext('2d');
   const flat=view.zoning,guide=ui.placing||['planters','furniture'].includes(ui.tool);
   overlayMesh.visible=mode==='edit'&&(flat||!ui.generation&&(guide||ui.grid));
-  if(!overlayMesh.visible){view.invalidate();return;}
+  // The placement grid is constant. The flat map also depends on the
+  // document. Selection, hover and live brush feedback use the separate HUD.
+  const key=flat?doc:'grid';
+  if(!overlayMesh.visible||view.surfaceKey===key){view.invalidate();return;}
+  view.surfaceKey=key;
   c.setTransform(view.overlay.width/18,0,0,view.overlay.height/15,0,0);
   c.clearRect(0,0,18,15);
   if(flat) {

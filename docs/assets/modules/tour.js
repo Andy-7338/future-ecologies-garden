@@ -63,6 +63,9 @@ export function startTour(app){
     target.focus({preventScroll:true});
     target.click();
   };
+  // WebKit does not always focus a button when clicked. Anchor native
+  // dialog focus restoration to the same control for mouse and keyboard.
+  $('#quick-tour').focus({preventScroll:true});
   tour.showModal();
   show(0);
   const observer=new ResizeObserver(place);

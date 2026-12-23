@@ -2,7 +2,7 @@ import {initialPeople} from './marks.js';
 import {W,H,N,BASE_SITE,ZONES,cellsOf,clamp,neighbours,point,index,occupied,footprint} from './site.js';
 import {groups} from './pieces.js';
 import {isRamp,snapRamp} from './ramp.js';
-import {spatialMap,obstructs,placement,objectLocked} from './access.js';
+import {spatialMap,obstructs,placement,arrangementError,objectLocked} from './access.js';
 
 export function blank(site=BASE_SITE) {
   return {name:'Blank garden',next:1,site:{...site},grid:Array(N).fill(0),patches:{},objects:[],labels:[],people:initialPeople()};
@@ -131,15 +131,16 @@ export function editObject(doc,object,action='add') {
 // Place an integrated set as several independent objects. A failed
 // component never leaves the rest of the set behind.
 export function placeSet(doc,items,preview=false) {
+  const error=arrangementError(doc,items);
+  if(error)return {error,ghosts:items};
+  if(preview)return {ghosts:items};
   const next={...doc,objects:doc.objects.slice()},ids=[];
   const integrated=items.length>1&&items.some(o=>groups.includes(o.kind))&&items.every(o=>o.plants||groups.includes(o.kind));
   for(const o of items) {
-    const error=placement(next,o);
-    if(error)return {error,ghosts:items};
     const id=next.next++;
     ids.push(id);next.objects.push(integrated?{...o,id,assembly:ids[0]}:{...o,id});
   }
-  return preview?{ghosts:items}:{next,ids};
+  return {next,ids};
 }
 export function groupEdit(doc,ids,op,preview=false) {
   const members=doc.objects.filter(o=>ids.includes(o.id));
@@ -174,11 +175,9 @@ export function groupEdit(doc,ids,op,preview=false) {
     }
     return {...item,x:o.x+op.dx,z:o.z+op.dz};
   });
-  for(const ghost of ghosts) {
-    const error=placement(base,ghost);
-    if(error)return {error,ghosts};
-    base.objects.push(ghost);
-  }
+  const error=arrangementError(base,ghosts);
+  if(error)return {error,ghosts};
   if(preview)return {ghosts};
+  base.objects.push(...ghosts);
   return {next:base,ids:ghosts.map(o=>o.id)};
 }

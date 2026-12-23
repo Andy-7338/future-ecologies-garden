@@ -9,10 +9,10 @@ The garden at NYU Shanghai is a long-term initiative aimed at developing the sev
 ## Explore and edit
 
 - **Explore Garden** opens the example with the timber pergola. In **Overview**, rotate and zoom, show or hide labels and people, and explore sun and shade.
-- **Overview → Path view** lets you drop a pin on a clear part of the slab, deck or ramp. Press Enter to try the suggested spot. Drag to look around, use the arrows to turn and walk, and scroll or pinch to zoom. Tap the height below the map to switch between 1.60 m standing and 1.20 m seated. **Move pin** chooses a new spot. **Exit** or Esc restores the overhead view.
+- **Overview → Path view** lets you drop a pin on a clear part of the slab, deck or ramp. Press Enter to try the suggested spot. Drag to look around, use the arrows to turn and walk, and scroll or pinch to zoom. Tap the height below the map to switch between 1.60 m standing and 1.20 m seated. **Move pin** chooses a new spot. **Exit** or Esc restores your previous overhead view, including its zoom and position.
 - **Sun & shade → Dusk** shows evening lighting for the selected date. Toggle **Evening lights** to compare. **Play through day** takes the garden from morning to evening in Shanghai. Lighting and shadows are illustrative. The model does not calculate solar charge or measured light levels.
 - **Edit → Quick tutorial** highlights six starting points. Choose **Next** to continue or click a highlighted tool to use it. The garden menu at the top left lets you start with a blank roof.
-- **Save** keeps a named version in this browser. Use **Designs** to open or compare versions. Changing an example affects only your own working copy.
+- **Save** keeps a named version in this browser. Use **Designs** to open or compare versions. For more than 24 designs, use the page menu or arrows to browse your library. Changing an example affects only your own working copy.
 
 ## Equipment
 

@@ -17,7 +17,18 @@ export const compact=()=>matchMedia('(max-width:860px),(max-height:510px)').matc
 const all=s=>[...document.querySelectorAll(s)];
 const pressed=(b,on)=>b.setAttribute('aria-pressed',String(on));
 
-function populate(el,html,keep=true) {
+// The panel often stays the same while selecting or moving around. Keep
+// its DOM, focus and lazy thumbnails until a field is edited or the model
+// produces different content. Compare source markup, not generated image URLs.
+const panels=new WeakMap();
+function populate(el,html,keep,renderer) {
+  if(!panels.has(el)){
+    const invalidate=()=>panels.set(el,null);
+    el.addEventListener('input',invalidate);
+    el.addEventListener('change',invalidate);
+  }
+  if(keep&&panels.get(el)===html)return;
+  panels.set(el,html);
   const focus=el.contains(document.activeElement)?document.activeElement:null;
   const key=node=>node.id||node.dataset.action||node.dataset.field||node.dataset.pref||node.dataset.detail;
   const old=el.scrollTop,open=[...el.querySelectorAll('details[open]')].map(key);
@@ -31,6 +42,7 @@ function populate(el,html,keep=true) {
     }
     el.scrollTop=old;
   } else el.scrollTop=0;
+  illustrations(el,renderer);
 }
 
 export class Workspace {
@@ -184,9 +196,8 @@ export class Workspace {
     const keep=this.context===identity;
     this.context=identity;
     const wasSheet=info.getAttribute('aria-modal')==='true';
-    populate(info,visible?panel:'',keep);
-    populate(opts,above,keep);
-    illustrations(info,v.renderer);illustrations(opts,v.renderer);
+    populate(info,visible?panel:'',keep,v.renderer);
+    populate(opts,above,keep,v.renderer);
     stage.classList.toggle('with-panel',visible);
     stage.classList.toggle('compact-sun',u.compactSun);
     stage.classList.toggle('sheet-open',sheet);
@@ -194,7 +205,9 @@ export class Workspace {
     if(sheet) {
       info.setAttribute('role','dialog');info.setAttribute('aria-modal','true');
     } else {info.removeAttribute('role');info.removeAttribute('aria-modal');}
-    for(const node of all('#header,#project,#model,#view-tools,#dock,#light-status'))node.inert=sheet||(!$('#project-menu').hidden&&['view-tools','dock'].includes(node.id));
+    for(const node of all('#header,#project,#model,#view-tools,#dock,#light-status')){
+      node.inert=sheet||node===v.canvas&&!!v.contextLost||(!$('#project-menu').hidden&&['view-tools','dock'].includes(node.id));
+    }
     if(sheet&&(!wasSheet||!info.contains(document.activeElement)))info.querySelector('button')?.focus({preventScroll:true});
     if(wasSheet&&!sheet)(edit?$('#tool-options [data-action=panel-open]')||v.canvas:$('.actions [data-action=sun]')).focus({preventScroll:true});
     this.layout();this.updateTime();paintSurface(v,u);this.cursor();

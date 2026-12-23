@@ -97,7 +97,7 @@ export function contactMap(parent,objects) {
   }
   floorPlane(parent,0,0,18,15,.006,new T.MeshBasicMaterial({map:texture(cv),transparent:true,depthWrite:false,opacity:.74}));
 }
-function boxPlanter(B,F,o) {
+function boxPlanter(B,o) {
   const {w,h}=footprint(o),x=o.x*.5+w*.25,z=o.z*.5+h*.25;
   const W=w*.5-.024,D=h*.5-.024,H=MODULES[o.kind].height;
   const random=rng(o.id*6543);
@@ -116,17 +116,61 @@ function boxPlanter(B,F,o) {
     const [X,Z]=plantPosition(o,p);
     solarStake(B,X,H-.065,Z);
   }
+}
+export function buildFixtures(parent,objects) {
+  const B=new Batch();
+  for(const o of objects) {
+    if(MODULES[o.kind])boxPlanter(B,o);
+    else buildPiece(B,parent,o);
+  }
+  B.finish(parent);
+}
+function plantedBed(o) {
+  const batch=new Batch(),H=MODULES[o.kind].height;
   for(const [i,p] of o.plants.entries()) {
     const [X,Z]=plantPosition(o,p);
-    specimen(F,(o.id||1)*719+i,X,H-.066,Z,p.species);
+    specimen(batch,(o.id||1)*719+i,X,H-.066,Z,p.species);
   }
+  return batch;
+}
+const isPlanted=o=>o.plants?.length;
+const samePlanting=(a,b)=>a.plants===b.plants&&samePlacement(a,b);
+
+export function buildPlanting(parent,objects,previous) {
+  // Keep only the live garden's current beds. Thumbnails, ghosts and
+  // comparisons have no cache and never share mutable rendering state.
+  const next=previous&&new Map(),batches=[];
+  for(const o of objects){
+    if(!isPlanted(o))continue;
+    const old=previous?.get(o.id);
+    let batch;
+    if(old&&samePlanting(old.bed,o))batch=old.batch;
+    else{
+      batch=plantedBed(o);
+      if(next)batch.pack();
+    }
+    if(next)next.set(o.id,{bed:o,batch});
+    batches.push(batch);
+  }
+  Batch.finishAll(parent,batches);
+  return next;
 }
 export function buildGarden(parent,objects,contact=true) {
   if(contact)contactMap(parent,objects);
-  const B=new Batch(),F=new Batch();
-  for(const o of objects) {
-    if(MODULES[o.kind])boxPlanter(B,F,o);
-    else buildPiece(B,parent,o);
-  }
-  B.finish(parent);F.finish(parent);
+  buildFixtures(parent,objects);
+  buildPlanting(parent,objects);
+}
+
+// Documents share immutable objects and plant / stake arrays across edits.
+// A zone, name or lock change never changes a mesh. Moving a bench changes
+// the floor shadows and clear ground for people, but leaves every leaf intact.
+const samePlacement=(a,b)=>a===b||a.id===b.id&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn===b.turn&&a.size===b.size;
+export function gardenChanges(before,after) {
+  if(before===after)return {};
+  if(!before)return {layout:true,fixtures:true,planting:true};
+  const layout=before.length!==after.length||after.some((o,i)=>!samePlacement(o,before[i]));
+  const fixtures=layout||after.some((o,i)=>o.stakes!==before[i].stakes);
+  const oldBeds=before.filter(isPlanted),beds=after.filter(isPlanted);
+  const planting=oldBeds.length!==beds.length||beds.some((o,i)=>!samePlanting(o,oldBeds[i]));
+  return {layout,fixtures,planting};
 }

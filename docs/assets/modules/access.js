@@ -38,12 +38,14 @@ export function walkable(solids) {
 }
 export function spatialMap(doc,skip=null) {
   const solids=Array(N).fill(null),aprons=Array(N).fill(null),covers=Array(N).fill(null);
-  for(const o of doc.objects)if(o.id!==skip) {
-    for(const i of floorCells(o))solids[i]=o;
-    for(const strip of strips(o))for(const i of strip)aprons[i]=o;
-    if(isCover(o))for(const i of occupied(o))covers[i]=o;
-  }
-  return {solids,aprons,covers};
+  const map={solids,aprons,covers};
+  for(const o of doc.objects)if(o.id!==skip)reserve(map,o);
+  return map;
+}
+function reserve({solids,aprons,covers},o) {
+  for(const i of floorCells(o))solids[i]=o;
+  for(const strip of strips(o))for(const i of strip)aprons[i]=o;
+  if(isCover(o))for(const i of occupied(o))covers[i]=o;
 }
 export function obstructs(kind,o) {
   if(isRamp(o))return kind==='clear';
@@ -85,7 +87,7 @@ function high(o,cover) {
 }
 export const TOO_TALL='Move tall planting clear of the shade structure.';
 export const ACCESS_ERROR='Leave 1 m clear along both long sides of productive beds and in front of equipment or tiered seating.';
-export function placement(doc,o,skip=null,map=spatialMap(doc,skip)) {
+function footprintError(doc,o,map,existing=false) {
   if(EQUIPMENT[o.kind]?.inBed)return 'Select a planter to hold the solar stake.';
   if(isRamp(o)){
     const error=rampError(o);
@@ -97,7 +99,7 @@ export function placement(doc,o,skip=null,map=spatialMap(doc,skip)) {
   const overhead=isCover(o),cells=occupied(o),base=overhead?floorCells(o):cells;
   for(const i of cells) {
     const patch=doc.patches[doc.grid[i]];
-    if(patch?.locked)return 'This zone is locked. Choose another location or unlock it first.';
+    if(!existing&&patch?.locked)return 'This zone is locked. Choose another location or unlock it first.';
     if(overhead && covers[i])return 'Shade structures cannot overlap. Move the canopy.';
     if(overhead && solids[i] && high(solids[i],o) || !overhead && covers[i] && high(o,covers[i]))return TOO_TALL;
     if(patch?.kind==='clear')return 'This area must stay clear. Choose another location.';
@@ -112,9 +114,30 @@ export function placement(doc,o,skip=null,map=spatialMap(doc,skip)) {
     if(isRamp(o)&&solids[i])return 'Leave 1.60 m clear at the foot of the ramp.';
     if(solids[i])return ACCESS_ERROR;
   }
-  const next=solids.slice();
-  for(const i of base)next[i]=o;
-  return walking(doc.objects.filter(p=>p.id!==skip).concat(o),next);
+  return null;
+}
+export function placement(doc,o,skip=null,map=spatialMap(doc,skip)) {
+  const error=footprintError(doc,o,map);
+  if(error)return error;
+  // Callers can reuse the same map for many candidate positions.
+  const next=map.solids.slice();
+  for(const i of floorCells(o))next[i]=o;
+  const kept=skip==null?doc.objects:doc.objects.filter(p=>p.id!==skip);
+  return walking(kept.concat(o),next);
+}
+
+// Check conflicts as each footprint is reserved. The accessibility flood
+// fill needs the complete arrangement only once, including for large files.
+// Existing objects may be locked. New placements must honour every lock.
+export function arrangementError(doc,additions=null) {
+  const existing=additions===null;
+  const map=spatialMap(existing?{objects:[]}:doc);
+  for(const o of additions??doc.objects){
+    const error=footprintError(doc,o,map,existing);
+    if(error)return error;
+    reserve(map,o);
+  }
+  return walking(existing?doc.objects:doc.objects.concat(additions),map.solids);
 }
 export function pathReport(doc) {
   const path=doc.grid.map(id=>doc.patches[id]?.kind==='path');

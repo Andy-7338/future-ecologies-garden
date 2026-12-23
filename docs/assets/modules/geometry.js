@@ -295,18 +295,42 @@ export class Batch {
   foliage(type,x,y,z,width,length,yaw,angle,twist,c) {
     this.shape(type,x,y,z,width,length,length,c,yaw,-angle,twist);
   }
+  pack() {
+    // Match the GPU buffer format when keeping a batch between edits.
+    for(const g of this.groups.values()){
+      g.transforms=new Float32Array(g.transforms);
+      g.colors=new Float32Array(g.colors);
+    }
+    return this;
+  }
   finish(parent,cast=true) {
-    for(const [type,g] of this.groups) {
+    Batch.finishAll(parent,[this],cast);
+    this.groups.clear();
+  }
+  // Batches are independent on the CPU. Submit one mesh per geometry
+  // family, regardless of how many planters contributed instances.
+  static finishAll(parent,batches,cast=true) {
+    const families=new Map();
+    for(const batch of batches)for(const [type,g] of batch.groups){
+      if(!families.has(type))families.set(type,[]);
+      families.get(type).push(g);
+    }
+    for(const [type,parts] of families) {
       const {geo,mat}=family(type);
-      const mesh=new T.InstancedMesh(geo,mat,g.colors.length/3);
+      const count=parts.reduce((sum,g)=>sum+g.colors.length/3,0);
+      const mesh=new T.InstancedMesh(geo,mat,count);
       mesh.name=type;
-      mesh.instanceMatrix.array.set(g.transforms);
-      mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(g.colors),3);
+      mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(count*3),3);
+      let offset=0;
+      for(const g of parts){
+        mesh.instanceMatrix.array.set(g.transforms,offset*16);
+        mesh.instanceColor.array.set(g.colors,offset*3);
+        offset+=g.colors.length/3;
+      }
       mesh.castShadow=cast;
       mesh.receiveShadow=true;
       mesh.computeBoundingSphere();
       parent.add(mesh);
     }
-    this.groups.clear();
   }
 }

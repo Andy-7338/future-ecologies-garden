@@ -1,11 +1,10 @@
 import {W,H,STEP,index,point,inside,clamp,footprint,ZONES,objectName,squareMetres} from './site.js';
 import {pickMark,findMark,markPreview,targetPoint} from './annotations.js';
-import {snapRamp} from './ramp.js';
+import {isRamp,snapRamp} from './ramp.js';
 import {stakeTarget,pickStake} from './stakes.js';
 import {FIGURES,snapped} from './marks.js';
-import {paintBlocked,placeSet} from './model.js';
 import {objectLocked} from './access.js';
-import {fillCells,stroke,groupEdit} from './model.js';
+import {fillCells,stroke,groupEdit,paintBlocked,placeSet} from './model.js';
 import {$} from './controls.js';
 
 function getCells(app,start,at) {
@@ -55,7 +54,8 @@ export function bindInput(app) {
   function cell(pos) {
     const [x,z]=v.world(pos.x,pos.y,v.zoning?.038:0).map(a=>Math.floor(a/STEP));
     // A click just on the deck side of the junction belongs to the same edge.
-    if(ui.tool==='furniture'&&ui.piece==='ramp'&&x>=-2&&x<W+2&&z>=-2&&z<H+2)
+    const ramp=ui.tool==='furniture'&&ui.piece==='ramp'||ui.placing&&ui.objects.length===1&&isRamp(app.selected[0]);
+    if(ramp&&x>=-2&&x<W+2&&z>=-2&&z<H+2)
       return index(clamp(x,0,W-1),clamp(z,0,H-1));
     return inside(x,z)?index(x,z):null;
   }
@@ -141,7 +141,9 @@ export function bindInput(app) {
     active=null;rectStart=null;
     ui.preview=null;ui.markPreview=null;ui.panning=false;ui.hoverObject=null;app.tip('');app.cursor();
   }
-  app.abortPointer=resetPointer;
+  app.abortPointer=()=>{
+    pointers.clear();pinch=null;ui.space=false;resetPointer();
+  };
   app.repreview=()=>{
     if(ui.keyCell!=null) {
       const [x,z]=point(ui.keyCell),[u,vv]=v.project(x/2+.25,z/2+.25);
@@ -281,7 +283,7 @@ export function bindInput(app) {
   canvas.addEventListener('blur',()=>{
     ui.keyCell=null;ui.space=false;ui.preview=null;ui.markPreview=null;ui.hoverObject=null;rectStart=null;app.tip('');app.hud();
   });
-  window.addEventListener('blur',()=>{ui.space=false;pinch=null;pointers.clear();resetPointer();app.hud();});
+  window.addEventListener('blur',()=>{app.abortPointer();app.hud();});
   document.addEventListener('keyup',e=>{if(e.code==='Space'){ui.space=false;app.cursor();}});
   document.addEventListener('keydown',e=>{
     if(e.defaultPrevented||e.isComposing||$('#tour').open)return;

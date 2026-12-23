@@ -13,7 +13,8 @@ export const FIGURES=[
 export const initialPeople=()=>FIGURES.map(({x,z,angle},id)=>({id,x,z,angle}));
 export const ground=(x,z)=>x>=0&&x<=WIDTH&&z>=0&&z<=DEPTH?0:DECK_HEIGHT;
 export const snapped=(x,z)=>({x:Math.round(x*20)/20,z:Math.round(z*20)/20});
-export const cleanLabel=value=>Array.from(value.trim().replace(/\s+/gu,' ')).slice(0,60).join('');
+export const MAX_LABELS=4096;
+export const cleanLabel=value=>Array.from(value.trim().replace(/\s+/gu,' ')).slice(0,60).join('').trimEnd();
 export const roofPoint=({x,z})=>Number.isFinite(x)&&Number.isFinite(z)&&contains(ROOF,x,z);
 
 function intersects(x,z,left,top,w,h,pad=.26) {
@@ -69,6 +70,7 @@ export function writeLabel(doc,id,p) {
   const prev=id==null?null:doc.labels.find(l=>l.id===id);
   if(id!=null&&!prev)return {error:'Select a label first.'};
   if(!p&&prev)return {next:{...doc,labels:doc.labels.filter(l=>l!==prev)}};
+  if(!prev&&doc.labels.length>=MAX_LABELS)return {error:'Remove a label before adding another.'};
   const text=cleanLabel(p.text??prev?.text??'');
   if(!text)return {error:'Enter a name for this area.'};
   const label={id:id??doc.next,text,...snapped(p.x??prev?.x,p.z??prev?.z)};

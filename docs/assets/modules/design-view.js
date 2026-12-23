@@ -63,6 +63,7 @@ export class DesignView extends GardenView {
   }
 }
 export function designThumbnail(source,data){
+  if(source.contextLost)return '';
   const canvas=document.createElement('canvas'),v=new DesignView(source,canvas);
   try{
     // Use the same light and camera in every thumbnail, even at night.

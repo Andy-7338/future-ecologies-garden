@@ -58,20 +58,42 @@ export class PathView {
   exit(render=true){
     if(!this.active)return;
     this.setState('');this.point=null;
+    Object.assign(this.v,this.savedFrame);
+    this.savedFrame=null;this.v.updateCamera();
     if(render){this.app.notify('');$('#path-start').focus({preventScroll:true});this.app.hud();}
+  }
+  suggestedPoint(){
+    const v=this.v,{left,right,top,bottom}=v.insets;
+    const width=v.width-left-right,height=v.height-top-bottom;
+    const candidate=(a,b)=>{
+      const [x,z]=v.world(left+a*width,top+b*height);
+      return {x,z};
+    };
+    const clear=p=>{
+      const [x,y]=v.project(p.x,p.z);
+      return x>left&&y>20&&x<v.width-35&&y<v.height-50&&!this.location(p).error;
+    };
+    // Start near the planting rows when visible. Probe around the centre
+    // if this design blocks the usual positions or the camera is zoomed in.
+    const preferred=[{x:1.65,z:8.35},candidate(.5,.5),{x:9,z:-1}].find(clear);
+    if(preferred)return preferred;
+    for(let i=1;i<=5;i++)for(let j=0;j<8*i;j++){
+      const a=j*Math.PI/(4*i);
+      const p=candidate(.5+Math.cos(a)*i*.09,.5+Math.sin(a)*i*.09);
+      if(clear(p))return p;
+    }
+    // A close-up can be entirely inside a planter or off the roof. The
+    // deck remains clear of furniture. Exit restores the previous framing.
+    v.fit();
+    // These six points are more than a figure's diameter apart. There
+    // are five scale figures at most, so at least one must be free.
+    return [9,10.5,12,13.5,15,16.5].map(x=>({x,z:-1})).find(p=>!this.location(p).error);
   }
   action(action){
     switch(action){
       case 'start': {
-        const p=this.v.world((this.v.width+this.v.insets.left-this.v.insets.right)/2,
-          (this.v.height+this.v.insets.top-this.v.insets.bottom)/2);
-        // Prefer a long view down the planting rows near the entry.
-        const first=[{x:1.65,z:8.35},{x:p[0],z:p[1]},{x:9,z:-1}].find(point=>{
-          const [a,b]=this.v.project(point.x,point.z);
-          return !this.location(point).error&&a>this.v.insets.left&&b>20&&a<this.v.width-35&&b<this.v.height-50;
-        });
-        this.zoom=1;
-        this.pin(first||{x:p[0],z:p[1]});return;
+        this.savedFrame=this.v.frame();this.zoom=1;
+        this.pin(this.suggestedPoint());return;
       }
       case 'move':this.pin(this.point);return;
       case 'exit':this.exit();return;

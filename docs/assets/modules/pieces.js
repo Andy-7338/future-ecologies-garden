@@ -37,7 +37,7 @@ export function pieceSpec(o) {
   return {...base,width,depth,height,w:width*2,h:depth*2};
 }
 export function sizeError({width,depth,height}) {
-  if(![width,depth].every(m=>Number.isInteger(2*m)&&m>=1.5&&m<=18)||Math.min(width,depth)>15)
+  if(![width,depth].every(m=>Number.isFinite(m)&&Number.isInteger(2*m)&&m>=1.5&&m<=18)||Math.min(width,depth)>15)
     return 'Use 0.5 m steps from 1.5 m up to the 18 × 15 m slab.';
   if(!Number.isFinite(height)||height<2.65||height>5)return 'Choose a height from 2.65 to 5 m.';
   return null;

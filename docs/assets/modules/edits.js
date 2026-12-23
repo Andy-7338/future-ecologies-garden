@@ -44,12 +44,13 @@ export class Edits extends Workspace {
     this.clearSelection();
     if(o) {
       u.objects=shift?ids.includes(o.id)?ids.filter(i=>i!==o.id):ids.concat(o.id):[o.id];
-      if(isBed(o))u.plant=o.scheme||o.plants[0]?.species||'';
+      const single=u.objects.length===1?this.selected[0]:null;
+      if(single&&isBed(single))u.plant=single.scheme||single.plants[0]?.species||'';
     } else u.patch=p;
     u.panel=true;
     u.sheet=compact()&&open&&!!(o||p);
     this.render();
-    if(o)this.announce(objectName(o)+' selected');
+    if(o)this.announce(objectName(o)+(u.objects.includes(o.id)?' selected':' deselected'));
   }
   locate(id) {
     const o=this.doc.objects.find(o=>o.id===id);
@@ -296,7 +297,7 @@ export class Edits extends Workspace {
   beginPreview(scope) {
     const u=this.ui,v=this.view;
     if(u.generation)return;
-    this.savedView={top:v.top,zoom:v.zoom,focusPlot:v.focusPlot,panX:v.panX,panY:v.panY,quarter:v.quarter};
+    this.savedView=v.frame();
     this.beforePreview={panel:u.panel,sheet:u.sheet};
     this.abortPointer();u.sheet=false;u.panel=true;
     if(u.tool==='zones')v.top=false;
@@ -329,6 +330,8 @@ export class Edits extends Workspace {
       this.render();this.announce('Original garden restored.');return;
     }
     this.clearSelection();
+    // Applying keeps the preview camera and ends the temporary plan view.
+    this.priorCamera=null;
     u.tool='select';u.panel=true;u.sheet=false;
     if(config.scope==='zone')u.patch=config.zone;
     this.commit(candidate.doc,config.scope==='zone'?'apply zone variation':'apply garden design',config.scope==='new'?'new':null);

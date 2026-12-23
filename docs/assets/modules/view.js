@@ -7,7 +7,7 @@ import {makePass} from './finish.js';
 import {sunPosition} from './solar.js';
 import {slab,clearGroup,canvasOf,texture,floorPlane} from './geometry.js';
 import {isCover} from './pieces.js';
-import {buildRoof,buildGarden} from './architecture.js';
+import {buildRoof,buildGarden,contactMap,buildFixtures,buildPlanting,gardenChanges} from './architecture.js';
 import {buildPeople} from './people.js';
 import {peopleFor,ground} from './marks.js';
 
@@ -33,6 +33,11 @@ export class GardenView {
       const group=new T.Group();group.name=key;
       this.scene.add(group);this[key]=group;
     }
+    this.contacts=new T.Group();
+    this.fixtures=new T.Group();
+    this.planting=new T.Group();
+    if(!source)this.plantedBeds=new Map();
+    this.garden.add(this.contacts,this.fixtures,this.planting);
     if(source)this.roof.add(source.roof.clone());
     else this.existingGreen=buildRoof(this.roof);
     this.lamps=true;
@@ -116,16 +121,20 @@ export class GardenView {
   setDocument(doc) {
     this.previewKey=null;this.ghost.visible=false;
     const site=doc.site;
-    if(this.doc?.objects!==doc.objects) {
-      clearGroup(this.garden);buildGarden(this.garden,doc.objects);
-      this.surfaces.apply(this.garden);
+    const changes=gardenChanges(this.doc?.objects,doc.objects);
+    const rebuild=(group,build,items,previous)=>{
+      clearGroup(group);
+      const result=build(group,items,previous);
+      this.surfaces.apply(group);
       this.shadowDirty=true;
-    }
-    if(this.doc?.objects!==doc.objects||this.doc?.people!==doc.people){
+      return result;
+    };
+    if(changes.layout)rebuild(this.contacts,contactMap,doc.objects);
+    if(changes.fixtures)rebuild(this.fixtures,buildFixtures,doc.objects);
+    if(changes.planting)this.plantedBeds=rebuild(this.planting,buildPlanting,doc.objects,this.plantedBeds);
+    if(changes.layout||this.doc?.people!==doc.people){
       this.actors=peopleFor(doc);
-      clearGroup(this.people);buildPeople(this.people,this.actors);
-      this.surfaces.apply(this.people);
-      this.shadowDirty=true;
+      rebuild(this.people,buildPeople,this.actors);
     }
     if(this.doc?.site!==site) {
       clearGroup(this.masses);
@@ -136,15 +145,15 @@ export class GardenView {
       this.shadowDirty=true;
     }
     this.doc=doc;
-    this.show(this.mode,this.existing,this.figures,this.zoning);
+    this.show(this.mode,this.existing,this.figures,this.zoning,changes);
   }
-  show(mode,existing,figures,zoning=false) {
+  show(mode,existing,figures,zoning=false,changes) {
     if(this.zoning!==zoning||this.existing!==existing||this.figures!==figures)this.shadowDirty=true;
     this.mode=mode;this.existing=existing;this.figures=figures;this.zoning=zoning;
     this.garden.visible=!zoning&&!existing;
     this.people.visible=this.garden.visible&&figures;
     this.masses.visible=!zoning;
-    this.fields.layout(this.doc,this.garden.visible);
+    this.fields.layout(this.doc,this.garden.visible,changes);
     this.setSun(this.iso||'2026-06-21',this.minutes??555);
   }
   setSun(iso,minutes) {
@@ -214,6 +223,10 @@ export class GardenView {
     const now=this.world(x,y);
     this.panX+=old[0]-now[0];this.panY+=old[1]-now[1];this.updateCamera();
   }
+  frame() {
+    const {top,quarter,focusPlot,zoom,panX,panY}=this;
+    return {top,quarter,focusPlot,zoom,panX,panY};
+  }
   fit(plot=false) {
     this.focusPlot=plot;this.zoom=1;this.panX=0;this.panY=0;
     this.updateCamera();
@@ -264,12 +277,13 @@ export class GardenView {
     }finally{r.info.autoReset=reset;}
   }
   invalidate(){
-    if(this.offscreen)return;
+    if(this.offscreen||this.contextLost)return;
     this.dirty=true;
     if(!this.scheduled)this.scheduled=requestAnimationFrame(now=>this.draw(now));
   }
   draw(now){
     this.scheduled=0;
+    if(this.contextLost)return;
     const wind=this.mode==='overview'&&!this.motion.matches&&!document.hidden&&!document.querySelector('dialog[open]');
     // Only the GPU time uniform changes at rest. Do not refresh the HUD,
     // rebuild the garden or redraw the sun map for every blade of grass.
