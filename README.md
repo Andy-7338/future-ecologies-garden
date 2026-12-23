@@ -1,6 +1,6 @@
 # Future Ecologies Research Lab
 
-[**Explore Garden**](https://andy-7338.github.io/future-ecologies-garden/) · [Plant guide](https://andy-7338.github.io/future-ecologies-garden/plants.html)
+[**Explore Garden**](https://andy-7338.github.io/future-ecologies-garden/) 
 
 The garden at NYU Shanghai is a long-term initiative aimed at developing the seventh-floor rooftop into a living laboratory for interdisciplinary research and education.
 
