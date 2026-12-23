@@ -4,7 +4,7 @@ const steps=[
   ['#document-switch','Start fresh','Choose “Start with a blank roof” from the garden menu to start designing your garden.'],
   ['[data-tool="zones"]','Paint a zone','In Zoning, choose an activity. Drag a rectangle or choose Brush to paint freely.'],
   ['[data-tool="planters"]','Plant a bed','In Planters, choose a size and a plant. Click an empty spot on the light grey concrete to place your planter.'],
-  ['[data-tool="furniture"]','Place furniture','Choose a bench, table or canopy in Furniture. Click to place it, then use Select to move it.'],
+  ['[data-tool="furniture"]','Place furniture','Choose a bench, table or canopy in Furniture. Click each spot to place a copy. Choose Select to move a piece.'],
   ['[data-tool="labels"]','Name an area','In Labels, type a name, choose Place on roof and click where the label belongs.'],
   ['[data-tool="generate"]','Generate a garden','Preview whole layouts and choose Apply design to keep one. For just one zone, select it and choose Generate variations.']
 ];

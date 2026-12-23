@@ -8,7 +8,7 @@ import {solarStake} from './equipment.js';
 import {foundation} from './surfaces.js';
 import {buildPiece} from './furniture.js';
 
-const LINER='#e4e5e0',SOIL='#554137',CEMENT='#c2c2ac';
+const LINER='#e4e5e0',SOIL='#554137';
 export function frame(B,x,y,z,w,d,h,t,color) {
   B.box(x,y,z-d/2+t/2,w,h,t,color);B.box(x,y,z+d/2-t/2,w,h,t,color);
   if(d>2*t) {
@@ -97,15 +97,35 @@ export function contactMap(parent,objects) {
   }
   floorPlane(parent,0,0,18,15,.006,new T.MeshBasicMaterial({map:texture(cv),transparent:true,depthWrite:false,opacity:.74}));
 }
+function timberSides(B,o,x,z,H){
+  const W=MODULES[o.kind].w*.5-.024,D=MODULES[o.kind].h*.5-.024;
+  const foot=.043,gap=.004,t=.044,rows=Math.round((H-foot)/.142);
+  const height=(H-foot-(rows-1)*gap)/rows;
+  const rot=-(o.turn||0)*Math.PI/2,random=rng((o.id||1)*3719);
+  const stain=pick(random,['#624b42','#5d4843','#63493f','#5b4540']);
+  for(const k of W>1?[-1,0,1]:[-1,1]){
+    const dx=k*(W/2-.155);
+    B.box(x+dx*Math.cos(rot),foot/2,z-dx*Math.sin(rot),.105,foot,D-.146,'#392c27',rot);
+  }
+  for(let side=0;side<4;side++){
+    const end=side%2===1,angle=rot+side*Math.PI/2;
+    const distance=((end?W:D)-t)/2,length=end?D-2*t-gap:W;
+    const X=x+Math.sin(angle)*distance,Z=z+Math.cos(angle)*distance;
+    for(let i=0;i<rows;i++){
+      const y=foot+i*(height+gap)+height/2;
+      B.shape('board',X,y,Z,length,height,t,tone(stain,.84+.32*random()),angle);
+    }
+  }
+}
 function boxPlanter(B,o) {
   const {w,h}=footprint(o),x=o.x*.5+w*.25,z=o.z*.5+h*.25;
   const W=w*.5-.024,D=h*.5-.024,H=MODULES[o.kind].height;
   const random=rng(o.id*6543);
-  const color=tone(CEMENT,.98+random()*.045);
-  B.box(x,.038,z,W-.095,.076,D-.095,'#777765');
-  B.box(x,H/2-.022,z,W,H-.133,D,color);
-  frame(B,x,H-.066,z,W,D,.045,.073,color);
-  frame(B,x,H-.022,z,W+.011,D+.011,.044,.077,'#dcdaca');
+  timberSides(B,o,x,z,H);
+  // A recessed backing closes the joints. The thin liner stops below
+  // the top edge, leaving the timber exposed around the soil.
+  B.box(x,H/2-.018,z,W-.076,H-.122,D-.076,'#241919');
+  frame(B,x,H-.044,z,W-.086,D-.086,.074,.027,'#282329');
   B.shape('soil',x,H-.079,z,W-.137,.021,D-.137,SOIL);
   for(let k=0;k<32*w/2;k++) {
     const s=.008+random()*.018;

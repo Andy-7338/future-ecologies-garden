@@ -3,7 +3,7 @@ import {modal} from './modal.js';
 import {History} from './model.js';
 import {counts} from './layouts.js';
 import {cameraState,cleanName,designData,downloadDesign,MAX_FILE,nextName,readDesign,validateDesign} from './design-file.js';
-import {savedDesigns,updateDesign} from './design-store.js';
+import {savedDesigns,updateDesign,THUMBNAIL_VERSION} from './design-store.js';
 import {designThumbnail} from './design-view.js';
 import {compareDesigns} from './compare.js';
 
@@ -26,6 +26,34 @@ function errorMessage(error){
 // Limit thumbnail decoding and event work to one page of cards. All saved
 // versions remain available in the linked comparison selectors.
 const PAGE_SIZE=24;
+// Re-render visible stone-era snapshots one per frame, without opening,
+// revising or re-saving the user's records. Keep only a page of previews.
+const recentPreviews=new Map();
+function refreshPreviews(dialog,records,view){
+  const cards=dialog.querySelectorAll('.design-card');
+  const pending=[];
+  function render(){
+    const {image,record,key}=pending.shift();
+    if(!dialog.open||!image.isConnected)return;
+    try{
+      const src=designThumbnail(view,validateDesign(record.data));
+      if(src){
+        image.src=src;recentPreviews.set(key,src);
+        if(recentPreviews.size>PAGE_SIZE)recentPreviews.delete(recentPreviews.keys().next().value);
+      }
+    }catch{ /* Keep the original snapshot if the preview cannot be rendered. */ }
+    if(pending.length)requestAnimationFrame(render);
+  }
+  records.forEach((record,i)=>{
+    if(record.thumbnailVersion>=THUMBNAIL_VERSION||!record.data.doc.objects.some(o=>o.plants))return;
+    const image=cards[i].querySelector('img');
+    if(!image)return;
+    const key=record.id+':'+record.revision;
+    if(recentPreviews.has(key)){image.src=recentPreviews.get(key);return;}
+    const queue=()=>{if(pending.push({image,record,key})===1)requestAnimationFrame(render);};
+    if(image.complete)queue();else image.addEventListener('load',queue,{once:true});
+  });
+}
 function pageControls(n,page) {
   if(n<=PAGE_SIZE)return '';
   const count=Math.ceil(n/PAGE_SIZE);
@@ -124,6 +152,7 @@ export class Designs {
       (message?'<p role="status" class="design-feedback">'+escapeText(message)+'</p>':'')+sharing+cards,
       '<p class="hint">'+backupHint+'</p><div class="design-commands">'+files+'</div>',true);
     d.classList.add('design-library');
+    refreshPreviews(d,visible,this.app.view);
     if(n<3)d.classList.add('few-designs');
     if(this.unavailable)errorMessage(new Error(this.unavailable));
     else{
@@ -224,7 +253,7 @@ export class Designs {
       const title=cleanName(input.value);
       if(!title){input.focus();errorMessage(new Error('Enter a design name.'));return;}
       if(title===name){this.gallery();return;}
-      const item=await this.write(d,()=>updateDesign(record,designData(record.data.doc,record.data.view,title),record.thumbnail));
+      const item=await this.write(d,()=>updateDesign(record,designData(record.data.doc,record.data.view,title),record.thumbnail,record.thumbnailVersion??1));
       if(!item){input.focus();return;}
       this.syncBranches(record,item);
       this.records=[item,...this.records.filter(r=>r!==record)];this.page=0;
@@ -288,7 +317,7 @@ export class Designs {
       const {people,showLabels,grid,iso,minutes,lamps=true,...camera}=view;
       Object.assign(a.ui,{tool:'select',sun:false,existing:false,panel:true,sheet:false,turn:0,
         keyCell:null,preview:null,people,showLabels,grid,lamps});
-      Object.assign(a.view,camera);
+      a.view.restoreFrame(camera);
       a.view.setDocument(doc);a.view.setSun(iso,minutes);
       $('#dialog').close();a.render();
       a.notify('Opened “'+doc.name+'”.');a.announce('Opened '+doc.name);

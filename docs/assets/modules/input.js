@@ -114,7 +114,7 @@ export function bindInput(app) {
     if(!editing())return;
     if(lighting()){
       const {error,dest}=stakeTarget(app,pos,i);
-      if(error)app.notify(error,true);else app.applyStake(ui.stakeFrom,dest,shift);
+      if(error)app.notify(error,true);else app.applyStake(ui.stakeFrom,dest);
       return;
     }
     if(i==null)return;
@@ -130,7 +130,7 @@ export function bindInput(app) {
         rectStart=i;app.notify('Choose the opposite corner and press Enter.');return;
       }
       const cells=getCells(app,rectStart??i,i);rectStart=null;app.applyPaint(cells);
-    } else if(adding())app.add(atCell(app,i),shift);
+    } else if(adding())app.add(atCell(app,i));
     else if(ui.tool==='select')selectAt(i,app.spatial.solids[i]||app.spatial.covers[i],shift);
   }
   function pinchState() {
@@ -322,6 +322,11 @@ export function bindInput(app) {
       if(!editing()||e.altKey){v.pan(-dx*45,-dz*45);return;}
       const [x,z]=point(ui.keyCell??index(18,15));
       ui.keyCell=index(clamp(x+dx,0,W-1),clamp(z+dz,0,H-1));
+      if(key==='enter'&&adding()){
+        // Keep the grid cursor, but don't preview another copy over the new item.
+        if(!e.repeat){ui.preview=null;app.tip('');app.hud();activate(ui.keyCell);}
+        return;
+      }
       if(key==='enter')activate(ui.keyCell,e.shiftKey);
       if(ui.keyCell==null)return;
       const [u,w]=point(ui.keyCell), [a,b]=v.project(u/2+.25,w/2+.25);
@@ -331,7 +336,11 @@ export function bindInput(app) {
     const shortcuts={v:'select',z:'zones',p:'planters',b:'furniture',l:'labels',g:'generate'};
     if(key==='s'&&ui.mode==='overview'){e.preventDefault();app.action('sun');return;}
     if(key==='?'&&!editing())return;
-    if(actions[key]){e.preventDefault();app.action(actions[key]);return;}
+    if(actions[key]){
+      e.preventDefault();
+      if(!e.repeat||!actions[key].startsWith('turn-'))app.action(actions[key]);
+      return;
+    }
     if(!editing())return;
     if(shortcuts[key] && !e.repeat){e.preventDefault();if(ui.tool!==shortcuts[key])app.tool(shortcuts[key]);if(!ui.sheet&&ui.tool!=='labels')canvas.focus();return;}
     if(key==='r'&&ui.mark?.type==='person'){e.preventDefault();app.action('mark-turn');return;}

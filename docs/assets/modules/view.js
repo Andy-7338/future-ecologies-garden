@@ -1,5 +1,6 @@
 import * as T from './three.module.min.js';
-import {ROOF, WIDTH,DEPTH, definition,footprint,clamp,buildings} from './site.js';
+import {WIDTH,DEPTH,definition,footprint,clamp,buildings} from './site.js';
+import {projection,startTurn,stepTurn} from './camera.js';
 import {atmosphere} from './atmosphere.js';
 import {createSurfaces} from './materials.js';
 import {GardenLights} from './lighting.js';
@@ -11,13 +12,12 @@ import {buildRoof,buildGarden,contactMap,buildFixtures,buildPlanting,gardenChang
 import {buildPeople} from './people.js';
 import {peopleFor,ground} from './marks.js';
 
-const ISO=Math.atan(1/Math.sqrt(2));
-const corners=[[0,0],[WIDTH,0],[WIDTH,DEPTH],[0,DEPTH]];
 export class GardenView {
   constructor(canvas,source=null) {
     this.canvas=canvas;
     this.offscreen=!!source;
-    if(source)this.renderer=source.renderer;
+    this.orbit=null;
+    if(source){this.renderer=source.renderer;this.motion=source.motion;}
     else {
       this.renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
       this.compactGPU=matchMedia('(pointer:coarse)').matches&&screen.width<=1024;
@@ -182,20 +182,8 @@ export class GardenView {
     this.insets=insets; this.updateCamera();
   }
   updateCamera() {
-    const {width:w,height:h}=this,{left,right,top,bottom}=this.insets;
-    const yaw=this.quarter*Math.PI/2+(this.top?0:-Math.PI/4), angle=this.top?Math.PI/2:ISO;
-    this.c=Math.cos(yaw); this.s=Math.sin(yaw);
-    this.sa=Math.sin(angle);this.ca=Math.cos(angle);
-    const pts=this.focusPlot ? corners : ROOF;
-    const u=pts.map(([x,z])=>x*this.c-z*this.s),v=pts.map(([x,z])=>(x*this.s+z*this.c)*this.sa);
-    const minU=Math.min(...u), maxU=Math.max(...u);
-    const minV=Math.min(...v)-(this.top?.48:2.08),maxV=Math.max(...v)+(this.top?.48:.69);
-    const availableW=Math.max(w*.41,w-left-right),availableH=Math.max(h*.31,h-top-bottom);
-    this.ppm=Math.min(availableW/(maxU-minU+1.6),availableH/(maxV-minV+.76))*this.zoom;
-    const midU=(minU+maxU)/2-(left-right)/2/this.ppm;
-    const midV=((minV+maxV)/2-(top-bottom)/2/this.ppm)/this.sa;
-    this.cx=midU*this.c+midV*this.s+this.panX;
-    this.cz=-midU*this.s+midV*this.c+this.panY;
+    const {width:w,height:h}=this;
+    Object.assign(this,projection(this));
     Object.assign(this.camera,{left:-w/2/this.ppm,right:w/2/this.ppm,top:h/2/this.ppm,bottom:-h/2/this.ppm});
     this.camera.position.set(this.cx+this.s*this.ca*92,this.sa*92,this.cz+this.c*this.ca*92);
     this.camera.up.set(-this.s*this.sa,this.ca,-this.c*this.sa);
@@ -227,11 +215,20 @@ export class GardenView {
     const {top,quarter,focusPlot,zoom,panX,panY}=this;
     return {top,quarter,focusPlot,zoom,panX,panY};
   }
+  restoreFrame(frame) {
+    this.orbit=null;
+    Object.assign(this,frame);
+    this.updateCamera();
+  }
   fit(plot=false) {
+    this.orbit=null;
     this.focusPlot=plot;this.zoom=1;this.panX=0;this.panY=0;
     this.updateCamera();
   }
-  turn(dir) {this.quarter=(this.quarter+dir+4)%4;this.updateCamera();}
+  turn(dir) {
+    this.orbit=startTurn(this,dir,performance.now());
+    if(this.orbit)this.invalidate();else this.updateCamera();
+  }
   pickObject(px,py,preferCover=false) {
     if(this.existing||this.zoning)return null;
     // Intersect solid boxes from top to bottom. Tall foliage never steals
@@ -282,8 +279,9 @@ export class GardenView {
     if(!this.scheduled)this.scheduled=requestAnimationFrame(now=>this.draw(now));
   }
   draw(now){
+    if(this.contextLost){this.scheduled=0;return;}
+    if(this.orbit){stepTurn(this,now);this.updateCamera();}
     this.scheduled=0;
-    if(this.contextLost)return;
     const wind=this.mode==='overview'&&!this.motion.matches&&!document.hidden&&!document.querySelector('dialog[open]');
     // Only the GPU time uniform changes at rest. Do not refresh the HUD,
     // rebuild the garden or redraw the sun map for every blade of grass.
@@ -294,6 +292,6 @@ export class GardenView {
       this.renderScene();
       if(repaint)for(const draw of this.drawers)draw();
     }
-    if(wind&&!this.scheduled)this.scheduled=requestAnimationFrame(t=>this.draw(t));
+    if((wind||this.orbit)&&!this.scheduled)this.scheduled=requestAnimationFrame(t=>this.draw(t));
   }
 }

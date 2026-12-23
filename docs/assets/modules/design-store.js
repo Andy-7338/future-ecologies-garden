@@ -1,6 +1,8 @@
 import {nameKey,validateDesign} from './design-file.js';
 
 const DB='future-ecologies-research-lab',STORE='designs';
+// Render version for local preview images, independent of the design format.
+export const THUMBNAIL_VERSION=2;
 const unavailable='This browser cannot save designs here. Download a file to keep your work.';
 const conflict='This design changed in another tab. Reopen Designs to see the latest version or save a copy.';
 function storageError(error){
@@ -50,7 +52,7 @@ export async function savedDesigns(){
 function newId(){
   return Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
 }
-export function updateDesign(expected,data,thumbnail){
+export function updateDesign(expected,data,thumbnail,thumbnailVersion=THUMBNAIL_VERSION){
   if(data)validateDesign(data);
   return transaction('readwrite',(store,done,fail)=>{
     function change(old){
@@ -62,7 +64,7 @@ export function updateDesign(expected,data,thumbnail){
       const entry={
         id:old?.id??newId(),key:nameKey(data.doc.name),
         revision:(old?.revision??0)+1,createdAt:old?.createdAt??stamp,updatedAt:stamp,
-        data,thumbnail
+        data,thumbnail,thumbnailVersion
       };
       if(old)store.put(entry);
       else store.add(entry);

@@ -103,6 +103,15 @@ const timber=`
   float rings=thread*.87+cloud*.95+pores*.49;
   float heightWood=(thread*.0025+pores*.0015);
 `;
+// Coordinates in metres along each individual board. The stain doubles
+// as a stable sample offset, so moving a bed never changes its knot pattern.
+const boardVertex=`
+  #ifdef USE_INSTANCING_COLOR
+    vStock=vec2(local.x,local.y+local.z)+fract(instanceColor.rg*vec2(193.,547.))*vec2(8.,3.);
+    vPanel=vec4(local.xy,extent.xy*.5);
+    vFace=normal.z;
+  #endif
+`;
 const effects={
   'Concrete teaching slab':stone+`
     vec2 joint=abs(fract(vSurface.xz/vec2(4.5,3.75)+.5)-.5)*vec2(4.5,3.75);
@@ -123,6 +132,53 @@ const effects={
     diffuseColor.rgb*=vec3(.91,.935,.96)*(1.+weather*(rings*.85-.28*seam));
     heightSample=heightWood-.007*seam;
     surfaceR=clamp(.615+.37*cloud+.22*seam,.35,.92);
+  `,
+  board:`
+    // Bend the fibres around scattered oval knots, with fine growth rings
+    // resolving only at close range. Filter highlights as they shrink.
+    vec2 cell=vStock*vec2(1.26,3.91);
+    vec3 hash=fract(floor(cell).xyx*vec3(.1031,.103,.0973));
+    hash+=dot(hash,hash.yzx+33.33);
+    vec3 offset=fract((hash.xxy+hash.yzz)*hash.zyx);
+    vec2 local=fract(cell)-.5;
+    vec2 delta=(local-(offset.xy-.5)*.53)*vec2(.794,.256);
+    vec2 knotUV=vec2(delta.x,delta.y+delta.x*(offset.x-.5)*.51);
+    float radius=length(knotUV*vec2(.77,1.24))*(.74+.63*offset.z);
+    vec2 warp=delta*vec2(6.,19.);
+    float flow=exp(-dot(warp,warp))*(1.-smoothstep(.37,.5,max(abs(local.x),abs(local.y))));
+    float core=1.-smoothstep(.009,.016,radius);
+    vec2 wood=vStock;
+    wood.y+=.006*sin(wood.x*6.+wood.y*11.)+.002*sin(wood.x*13.-wood.y*27.);
+    wood.y-=delta.y*flow*.88;
+    float wave=texture2D(fibres,wood*vec2(.23,.41)).r-.5;
+    float fibre=texture2D(fibres,wood*vec2(.41,1.45)).r-.5;
+    float pores=texture2D(fibres,wood*vec2(1.5,2.4)).r-.5;
+    float patina=texture2D(sand,wood*vec2(.48,2.4)).r-.5;
+    float ring=wood.y*53.+1.14*sin(wood.y*48.+1.04*sin(wood.x*4.+wood.y*9.))+.29*wave+patina*.09;
+    float visible=1.-smoothstep(.13,.7,fwidth(ring));
+    float streak=(pow(.5+.5*cos(ring*6.283),5.)-.24)*visible;
+    float whorl=radius*(930.+42.*sin(knotUV.x*114.))+.84*wave+1.4*patina;
+    float knot=cos(whorl)*exp(-37.*radius)*(1.-smoothstep(.001,.006,fwidth(radius)));
+    float grain=wave*.93+fibre*.73+pores*.34+patina*.19-.21*streak+.31*knot-.53*core;
+    vec2 edge=vPanel.zw-abs(vPanel.xy);
+    float joint=(1.-smoothstep(.003,.012,edge.y))*abs(vFace);
+    float end=1.-smoothstep(0.,.007,edge.x);
+    diffuseColor.rgb*=max(.24,1.+grain*weather)*(1.-.48*joint-.24*end);
+    diffuseColor.rgb+=vec3(.051,.044,.036)*max(0.,grain)+vec3(.003,.003,.004)*flow;
+    surfaceR=.64+.29*wave+.15*fibre;
+    heightSample=.0011*fibre+.00052*pores-.00024*streak-.0013*core;
+    // Flush hardware recessed at the ends. Fade before sub-pixel screws
+    // can sparkle during an orbit, without adding meshes to the shadow pass.
+    vec2 screw=edge-vec2(.028,.026);
+    float d=length(screw),aa=max(.0002,.53*fwidth(d));
+    float closeUp=step(.99,vFace)*(1.-smoothstep(.004,.012,aa));
+    float rim=(1.-smoothstep(.007-aa,.007+aa,d))*closeUp;
+    float head=(1.-smoothstep(.0057-aa,.0057+aa,d))*closeUp;
+    float recess=1.-smoothstep(.0018-aa,.0018+aa,d);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.014,.011),rim);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.54,.44,.32)*(1.-.84*recess),head);
+    surfaceR=mix(surfaceR,.32,head);
+    heightSample=heightSample*(1.-rim)+.0016*head*(1.-recess)-.0007*rim;
   `,
   box:timber+stone+`
     float lumber=vTimber;
@@ -284,11 +340,12 @@ export function createSurfaces(fields){
     m.customProgramCacheKey=()=>type;
     m.onBeforeCompile=s=>{
       Object.assign(s.uniforms,uni);
-      s.vertexShader=vary+s.vertexShader;
+      const header=vary+(type==='board'?'varying vec4 vPanel; varying float vFace;\n':'');
+      s.vertexShader=header+s.vertexShader;
       if(leaf)wind(s,vCode);
-      else s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',vCode);
+      else s.vertexShader=s.vertexShader.replace('#include <begin_vertex>',type==='board'?vCode+boardVertex:vCode);
       const shading=leaf?transmission:type==='Concrete teaching slab'||type==='Raised timber deck'?indirect:'';
-      s.fragmentShader=vary+fragments+s.fragmentShader
+      s.fragmentShader=header+fragments+s.fragmentShader
         .replace('#include <roughnessmap_fragment>',`
           float surfaceR=roughness;
           float heightSample=0.;

@@ -131,7 +131,7 @@ class Garden extends Edits {
     this.render();
   }
   exitPlan() {
-    if(this.priorCamera)Object.assign(this.view,this.priorCamera);
+    if(this.priorCamera)this.view.restoreFrame(this.priorCamera);
     this.priorCamera=null;
   }
   tool(tool) {
@@ -223,7 +223,7 @@ class Garden extends Edits {
       case 'dismiss':this.notify('');return;
       case 'panel-open':u.panel=true;u.sheet=compact();this.render();return;
       case 'panel-close':this.closePanel();return;
-      case 'top':v.top=!v.top;v.updateCamera();return;
+      case 'top':v.restoreFrame({top:!v.top});return;
       case 'fit':v.fit(v.zoning);return;
       case 'in':case 'out':case 'reset-zoom':
         v.zoomAt(a==='in'?1.24:a==='out'?1/1.24:1/v.zoom,

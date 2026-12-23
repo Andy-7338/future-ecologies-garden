@@ -153,19 +153,19 @@ export class Edits extends Workspace {
     this.render();this.view.canvas.focus({preventScroll:true});
     this.notify(transfer?'Choose a new spot in this or another planter.':'Click inside a planter to insert the light.');
   }
-  applyStake(source,dest,repeat=false){
+  applyStake(source,dest){
     const {next,error}=setStake(this.doc,source,dest);
     if(error){this.notify(error,true);return;}
     const id=dest?.id??source.id;
     this.clearSelection();
     this.ui.preview=null;
-    if(!repeat||source){
+    if(source){
       const o=next.objects.find(o=>o.id===id);
       Object.assign(this.ui,{objects:[id],tool:'select',panel:true,sheet:!dest&&compact(),plant:o.scheme||''});
     }
     const verb=dest?(source?'move':'place'):'remove';
     this.commit(next,verb+' solar stake');
-    this.notify(dest?'Solar stake in place. Try Overview → Sun & shade → Dusk.':'Solar stake removed.');
+    this.notify(!source?'Place another light or choose Select.':dest?'Solar stake moved.':'Solar stake removed.');
   }
   items() {
     const u=this.ui;
@@ -219,17 +219,19 @@ export class Edits extends Workspace {
       ' The estimate for '+dayText(this.view.iso)+' uses nearby objects and buildings.',
       'Plant anyway',finish);
   }
-  add(items,repeat=false) {
+  add(items) {
     const r=placeSet(this.doc,items);
     if(r.error){this.notify(r.error,true);return;}
     this.warnSun(r.next,r.ids,()=>{
       const u=this.ui;
-      if(!repeat){
-        this.clearSelection();u.objects=r.ids;u.tool='select';u.panel=true;u.sheet=false;
-        if(isBed(items[0]))u.plant=items[0].scheme;
-      }
+      // Only a bench extension starts in Select. Keep its new end selected
+      // so the next Add left/right extends the same row.
+      const joining=u.tool==='select';
+      if(joining){this.clearSelection();u.objects=r.ids;u.panel=true;}
+      u.preview=null;u.sheet=false;
+      const name=items.length===1?objectName(items[0]):'Group';
       this.commit(r.next,'place '+objectName(items[0]).toLowerCase());
-      this.notify(items.length===1?objectName(items[0])+' placed.':'Group placed. Select individual pieces to edit them.');
+      this.notify(name+' placed.'+(joining?'':' Place another or choose Select.'));
     });
   }
   transform(op) {
@@ -326,7 +328,7 @@ export class Edits extends Workspace {
     const candidate=g.options[g.index],config=g.config;
     u.generation=null;
     if(!apply||!candidate) {
-      Object.assign(this.view,this.savedView);Object.assign(u,this.beforePreview);
+      this.view.restoreFrame(this.savedView);Object.assign(u,this.beforePreview);
       this.render();this.announce('Original garden restored.');return;
     }
     this.clearSelection();

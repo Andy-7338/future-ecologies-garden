@@ -58,8 +58,8 @@ export class PathView {
   exit(render=true){
     if(!this.active)return;
     this.setState('');this.point=null;
-    Object.assign(this.v,this.savedFrame);
-    this.savedFrame=null;this.v.updateCamera();
+    this.v.restoreFrame(this.savedFrame);
+    this.savedFrame=null;
     if(render){this.app.notify('');$('#path-start').focus({preventScroll:true});this.app.hud();}
   }
   suggestedPoint(){
@@ -93,6 +93,7 @@ export class PathView {
     switch(action){
       case 'start': {
         this.savedFrame=this.v.frame();this.zoom=1;
+        if(this.v.orbit)this.v.restoreFrame(this.savedFrame);
         this.pin(this.suggestedPoint());return;
       }
       case 'move':this.pin(this.point);return;

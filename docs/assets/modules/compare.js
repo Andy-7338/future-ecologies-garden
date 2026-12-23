@@ -5,6 +5,7 @@ import {clockText} from './solar.js';
 import {ZONES} from './site.js';
 import {studyDate} from './design-file.js';
 import {DesignView} from './design-view.js';
+import {stepTurn} from './camera.js';
 
 function panel(items,i){
   const options=items.map(({data},index)=>'<option value="'+index+'">'+
@@ -68,18 +69,20 @@ export function compareDesigns(library,record) {
   function schedule(){
     if(!frame&&!disposed)frame=requestAnimationFrame(draw);
   }
-  function draw(){
+  function draw(now){
     frame=0;
     if(disposed||app.view.contextLost||!d.open||!camera.canvas.isConnected)return;
     const w=camera.canvas.clientWidth,h=camera.canvas.clientHeight;
     if(w<2||h<2)return;
-    Object.assign(other,camera.frame());
+    stepTurn(camera,now);
+    Object.assign(other,camera.frame(),{orbit:camera.orbit});
     try{
       views.forEach((v,i)=>{
         const {doc}=selected(i).data;
         v.display(doc,get('#pair-people').checked,iso,minutes,mode==='zones');
         v.render(w,h,Math.min(2,Math.max(1.5,devicePixelRatio)),get('#pair-labels').checked);
       });
+      if(camera.orbit)schedule();
       d.dataset.rendered=mode;
       get('#pair-error').hidden=true;
     }catch(error){

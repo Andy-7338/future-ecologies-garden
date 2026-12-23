@@ -76,8 +76,8 @@ export function planterPanel(doc,ui,view,o) {
       button('stake-add','Add solar stake','plus','compact outline block')+'</details>';
   }
   if(fresh&&ui.sheet)html+=segment('module',Object.entries(MODULES).map(([k,v])=>[k,v.name]),bed.kind,'Planter size')+
-    '<p class="hint">Pick a plant, then tap the slab. Close this panel to keep the current choice.</p>';
-  else if(fresh)html+='<p class="hint">Choose a plant or leave the bed empty. Click the slab to place the planter.</p>';
+    '<p class="hint">Pick a plant, then tap each spot on the slab. Choose Select to finish.</p>';
+  else if(fresh)html+='<p class="hint">Choose a plant or leave the bed empty. Click each spot on the slab, then choose Select.</p>';
   else html+=segment('planting',[['fill','Fill planter'],['hand','By hand']],hand?'hand':'fill','Planting method');
   if(hand)html+=soilView(bed,ui);
   const clear=button('clear-bed',fresh&&ui.sheet?'Place empty':'Empty bed','','compact outline',!items&&!(fresh&&ui.sheet)?'disabled':'');

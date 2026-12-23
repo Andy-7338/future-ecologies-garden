@@ -215,11 +215,27 @@ function fieldstone() {
   geo.computeVertexNormals();
   return shaded(geo,.51);
 }
+// A small chamfer catches light above the dark joint between two boards.
+// Local X follows the grain, and +Z is the outer face on all four sides.
+function boardGeometry(){
+  const profile=[[-.48,.5],[.48,.5],[.5,.436],[.5,-.436],[.48,-.5],[-.48,-.5],[-.5,-.436],[-.5,.436]];
+  const p=[];
+  for(const [i,a] of profile.entries()){
+    const b=profile[(i+1)%profile.length];
+    p.push(-.5,...a, .5,...a, .5,...b, -.5,...a, .5,...b, -.5,...b);
+    p.push(-.5,0,0, -.5,...a, -.5,...b, .5,0,0, .5,...b, .5,...a);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  geo.computeVertexNormals();
+  return shaded(geo,.86);
+}
 const library=new Map();
 function family(type) {
   if(library.has(type))return library.get(type);
   let geo,options={vertexColors:true};
   if(type==='box'||type==='strip'||type==='soil') geo=shaded(new T.BoxGeometry(),.74);
+  else if(type==='board')geo=boardGeometry();
   else if(type==='stem') geo=shaded(new T.CylinderGeometry(.375,.5,1,7));
   else if(type==='pole') geo=shaded(new T.CylinderGeometry(.5,.5,1,8));
   else if(type==='rock')geo=fieldstone();

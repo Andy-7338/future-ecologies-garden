@@ -35,6 +35,7 @@ export function help() {
     ['[ / ]','Rotate the view a quarter turn.'],
     ['V / Z','Choose Select or Zoning.'],
     ['P / B / L / G','Choose Planters, Furniture, Labels or Generate.'],
+    ['Click or tap','Place a copy at each spot in Planters or Furniture. Choose Select to finish.'],
     ['Shift + click','Add or remove an object from a selection.'],
     ['Alt + click','Select the shade structure above the furniture.'],
     ['R / Delete','Turn or remove the selection.'],
