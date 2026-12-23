@@ -1,9 +1,9 @@
 import {$} from './controls.js';
 
 const steps=[
-  ['#document-switch','Start fresh','Open the garden menu and choose “Start with a blank roof”. Save first to keep your current layout.'],
-  ['[data-tool="zones"]','Paint a zone','In Zoning, choose an activity and drag a rectangle. Choose Brush to paint freely.'],
-  ['[data-tool="planters"]','Plant a bed','In Planters, pick a size and a plant, then click the roof. Select a bed to change its plants.'],
+  ['#document-switch','Start fresh','Choose “Start with a blank roof” from the garden menu to start designing your garden.'],
+  ['[data-tool="zones"]','Paint a zone','In Zoning, choose an activity. Drag a rectangle or choose Brush to paint freely.'],
+  ['[data-tool="planters"]','Plant a bed','In Planters, choose a size and a plant. Click an empty spot on the light grey concrete to place your planter.'],
   ['[data-tool="furniture"]','Place furniture','Choose a bench, table or canopy in Furniture. Click to place it, then use Select to move it.'],
   ['[data-tool="labels"]','Name an area','In Labels, type a name, choose Place on roof and click where the label belongs.'],
   ['[data-tool="generate"]','Generate a garden','Preview whole layouts and choose Apply design to keep one. For just one zone, select it and choose Generate variations.']
@@ -38,7 +38,7 @@ export function startTour(app){
     $('#tour-text').textContent=text;
     $('#tour-count').textContent=(n+1)+' of '+steps.length;
     const name=index?target.textContent.trim():'garden menu';
-    spot.title='Open '+name+' and leave the tour';
+    spot.title='Open '+name+' and leave the tutorial';
     spot.setAttribute('aria-label',spot.title);
     back.hidden=!index;
     next.textContent=index===steps.length-1?'Done':'Next';

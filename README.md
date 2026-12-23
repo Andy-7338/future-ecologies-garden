@@ -9,7 +9,7 @@ The garden at NYU Shanghai is a long-term initiative aimed at developing the sev
 ## Explore and edit
 
 - **Explore Garden** opens the example with the timber pergola. In **Overview**, rotate and zoom, show or hide labels and people, and explore sun and shade.
-- **Edit → Quick tour** highlights six starting points. Choose **Next** to continue or click a highlighted tool to use it. The garden menu at the top left lets you start with a blank roof.
+- **Edit → Quick tutorial** highlights six starting points. Choose **Next** to continue or click a highlighted tool to use it. The garden menu at the top left lets you start with a blank roof.
 - **Save** keeps a named version in this browser. Use **Designs** to open or compare versions. Changing an example affects only your own working copy.
 
 ## Share a proposal

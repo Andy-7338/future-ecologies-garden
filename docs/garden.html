@@ -872,14 +872,14 @@ body[data-mode=overview] #quick-tour,#stage[data-tool=generate] #quick-tour{disp
 @media (max-width:620px),(max-height:510px) {
   #quick-tour{gap:4px;padding-inline:9px}
   #quick-tour svg{display:none}
-  #document-switch{max-width:min(300px,100vw - 365px)}
+  #document-switch{max-width:min(300px,100vw - 385px)}
 }
 @media (max-width:520px) {
-  #document-switch{max-width:calc(100vw - 170px)}
+  #document-switch{max-width:calc(100vw - 190px)}
 }
 @media (max-width:360px) {
   #quick-tour{margin-inline-start:2px;font-size:var(--caption);padding-inline:7px}
-  #document-switch{max-width:calc(100vw - 154px)}
+  #document-switch{max-width:calc(100vw - 174px)}
 }
 @media (max-height:510px) {
   #tour-card{overflow:auto;overscroll-behavior:contain;padding:7px 14px 10px}
@@ -974,7 +974,7 @@ body[data-mode=overview] #quick-tour,#stage[data-tool=generate] #quick-tour{disp
       <button id="document-switch" class="surface" data-action="project" aria-expanded="false" aria-controls="project-menu">
         <i data-icon="layers"></i><span id="document-name">Example garden</span><i data-icon="down"></i>
       </button>
-      <button id="quick-tour" class="surface" type="button" data-action="tour" aria-haspopup="dialog" aria-label="Quick tour"><i data-icon="tour"></i><span>Quick tour</span></button>
+      <button id="quick-tour" class="surface" type="button" data-action="tour" aria-haspopup="dialog" aria-label="Quick tutorial"><i data-icon="tour"></i><span>Quick tutorial</span></button>
       <div class="site-size">18 × 15 m <span>·</span> 270 m²</div>
       <div id="project-menu" class="surface popover" hidden>
         <button data-action="save-copy"><i data-icon="copy"></i>Save as a new design</button>
@@ -1043,11 +1043,11 @@ body[data-mode=overview] #quick-tour,#stage[data-tool=generate] #quick-tour{disp
     <span id="announcement" class="sr" role="status" aria-live="polite"></span>
   </main>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
-  <dialog id="tour" aria-label="Quick tour" aria-describedby="tour-instructions">
+  <dialog id="tour" aria-label="Quick tutorial" aria-describedby="tour-instructions">
     <section id="tour-card" class="surface">
       <div class="spread">
         <span id="tour-count"></span>
-        <button id="tour-close" type="button" class="square" aria-label="Close tour" title="Close tour (Esc)"><i data-icon="close"></i></button>
+        <button id="tour-close" type="button" class="square" aria-label="Close tutorial" title="Close tutorial (Esc)"><i data-icon="close"></i></button>
       </div>
       <div id="tour-instructions" aria-live="polite" aria-atomic="true">
         <h2 id="tour-heading"></h2>
