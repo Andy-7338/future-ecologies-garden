@@ -250,7 +250,7 @@ export function bindInput(app) {
   window.addEventListener('blur',()=>{ui.space=false;pinch=null;pointers.clear();resetPointer();app.hud();});
   document.addEventListener('keyup',e=>{if(e.code==='Space'){ui.space=false;app.cursor();}});
   document.addEventListener('keydown',e=>{
-    if(e.defaultPrevented||e.isComposing)return;
+    if(e.defaultPrevented||e.isComposing||$('#tour').open)return;
     const cmd=e.metaKey||e.ctrlKey, key=e.key.toLowerCase();
     if(cmd&&!e.altKey&&(key==='s'||key==='o')) {
       e.preventDefault();

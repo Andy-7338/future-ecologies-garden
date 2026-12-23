@@ -1,3 +1,4 @@
+import {startTour} from './tour.js';
 import {Designs} from './designs.js';
 import {Edits} from './edits.js';
 import {findMark} from './annotations.js';
@@ -20,7 +21,7 @@ class Garden extends Edits {
     document.addEventListener('click',e=>{
       const b=e.target.closest('button,[data-action]');
       if(!e.target.closest('#project'))this.projectMenu(false);
-      if(!b||b.disabled||b.closest('#dialog'))return;
+      if(!b||b.disabled||b.closest('dialog'))return;
       this.notify('');
       if(b.dataset.mode)this.mode(b.dataset.mode);
       else if(b.dataset.tool)this.tool(b.dataset.tool);
@@ -221,7 +222,8 @@ class Garden extends Edits {
     if(a!=='project')this.projectMenu(false);
     switch(a) {
       case 'project':this.projectMenu($('#project-menu').hidden);return;
-      case 'blank':case 'example':case 'study':this.load(a);return;
+      case 'blank':case 'example':this.load(a);return;
+      case 'tour':startTour(this);return;
       case 'undo':case 'redo':this.travel(a);return;
       case 'guide':case 'help':help();return;
       case 'find-item':case 'inventory':inventory(this);return;

@@ -234,7 +234,7 @@ dialog::backdrop{background:#1b292367;backdrop-filter:blur(3px)}
 body[data-mode=overview] :is(#dock,#document-switch,.actions button:not([data-action=sun],#designs,#visibility button),.actions .divider),
 body[data-mode=edit] :is(#overview-name,#visibility,[data-action=sun]){display:none}
 #overview-name{font-size:var(--heading);letter-spacing:-.02em}
-#overview-name+.surface+.site-size{margin:4px 0}
+body[data-mode=overview] #project .site-size{margin:4px 0}
 #project-menu .check{padding:5px 10px}
 #notice{position:absolute;z-index:5;inset-block-end:var(--note-y,28px);inset-inline-start:var(--note-x,50%);transform:translateX(-50%);width:max-content}
 #notice .square{color:#fff}
@@ -835,6 +835,62 @@ body[data-mode=overview] #overview-name{display:block}
 }
 
 
+/* The tour stays beside the garden menu, clear of the editing tools. */
+body[data-mode=overview] #quick-tour,#stage[data-tool=generate] #quick-tour{display:none}
+#quick-tour,#document-switch{vertical-align:top}
+#quick-tour{margin-inline-start:5px;min-block-size:40px;color:var(--primary);border-radius:11px;font-weight:570}
+#tour {
+  position:fixed;inset:0;inline-size:100%;block-size:100%;max-inline-size:none;max-block-size:none;
+  margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:hidden;
+}
+#tour::backdrop{background:transparent;backdrop-filter:none}
+#tour #tour-target{
+  position:absolute;min-block-size:0;min-inline-size:0;margin:0;padding:0;background:transparent;
+  border:0;border-radius:10px;transition:none;scale:1;z-index:0;
+  box-shadow:0 0 0 2px white,0 0 0 5px var(--primary),0 0 0 110vmax #112c227a;
+}
+#tour #tour-target:focus-visible{outline:3px solid #a7d6ff;outline-offset:3px}
+#tour-card{
+  position:absolute;inline-size:min(318px,100% - 20px);padding:12px 18px 16px;
+  box-shadow:0 8px 36px #071e1933;border:0;z-index:1;
+}
+#tour-card::before{
+  content:"";position:absolute;inset-block-start:-6px;left:var(--tip);width:13px;height:13px;
+  background:var(--paper);transform:translateX(-50%) rotate(45deg);border-radius:2px;
+}
+#tour-card[data-side=above]::before{inset-block:auto -6px}
+#tour-close{margin-inline-end:-7px;min-block-size:32px;inline-size:32px}
+#tour-count{font-size:var(--caption);color:var(--muted);font-weight:550;font-variant-numeric:tabular-nums}
+#tour-heading{margin-block:4px 6px}
+#tour-text{font-size:var(--body);line-height:1.5;color:var(--text)}
+.tour-actions{display:flex;align-items:center;gap:8px;margin-block-start:14px}
+#tour-next{min-width:76px;margin-inline-start:auto}
+#tour-back{margin-inline-start:-10px;color:var(--primary)}
+.design-sharing{margin-block-start:12px}
+.design-sharing summary{display:list-item;cursor:pointer;color:var(--primary);padding-block:5px}
+.design-sharing p{margin-block:6px;max-inline-size:74ch}
+@media (max-width:620px),(max-height:510px) {
+  #quick-tour{gap:4px;padding-inline:9px}
+  #quick-tour svg{display:none}
+  #document-switch{max-width:min(300px,100vw - 365px)}
+}
+@media (max-width:520px) {
+  #document-switch{max-width:calc(100vw - 170px)}
+}
+@media (max-width:360px) {
+  #quick-tour{margin-inline-start:2px;font-size:var(--caption);padding-inline:7px}
+  #document-switch{max-width:calc(100vw - 154px)}
+}
+@media (max-height:510px) {
+  #tour-card{overflow:auto;overscroll-behavior:contain;padding:7px 14px 10px}
+  #tour-card::before{display:none}
+  #tour-heading{margin-block:0 3px}
+  .tour-actions{margin-block-start:8px}
+}
+@media (max-height:510px) and (max-width:520px) {
+  #view-tools{inset-block-start:54px}
+}
+
 </style>
 <link rel="modulepreload" href="assets/modules/three.module.min.js">
 <link rel="modulepreload" href="assets/modules/three.core.min.js">
@@ -876,6 +932,7 @@ body[data-mode=overview] #overview-name{display:block}
 <link rel="modulepreload" href="assets/modules/solar.js">
 <link rel="modulepreload" href="assets/modules/surfaces.js">
 <link rel="modulepreload" href="assets/modules/thumbnails.js">
+<link rel="modulepreload" href="assets/modules/tour.js">
 <link rel="modulepreload" href="assets/modules/view.js">
 <link rel="modulepreload" href="assets/modules/workspace.js">
 </head>
@@ -917,6 +974,7 @@ body[data-mode=overview] #overview-name{display:block}
       <button id="document-switch" class="surface" data-action="project" aria-expanded="false" aria-controls="project-menu">
         <i data-icon="layers"></i><span id="document-name">Example garden</span><i data-icon="down"></i>
       </button>
+      <button id="quick-tour" class="surface" type="button" data-action="tour" aria-haspopup="dialog" aria-label="Quick tour"><i data-icon="tour"></i><span>Quick tour</span></button>
       <div class="site-size">18 × 15 m <span>·</span> 270 m²</div>
       <div id="project-menu" class="surface popover" hidden>
         <button data-action="save-copy"><i data-icon="copy"></i>Save as a new design</button>
@@ -924,7 +982,6 @@ body[data-mode=overview] #overview-name{display:block}
         <button data-action="download"><i data-icon="download"></i>Download design file</button>
         <button data-action="blank"><i data-icon="blank"></i>Start with a blank roof</button>
         <button data-action="example"><i data-icon="sprout"></i>Load example garden</button>
-        <button data-action="study"><i data-icon="layers"></i>Load planting study</button>
         <button data-action="new-design"><i data-icon="sparkles"></i>Generate a new garden</button>
         <button data-action="library"><i data-icon="sprout"></i>Plant library</button>
         <button data-action="position-people"><i data-icon="person"></i>Position people</button>
@@ -986,6 +1043,23 @@ body[data-mode=overview] #overview-name{display:block}
     <span id="announcement" class="sr" role="status" aria-live="polite"></span>
   </main>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <dialog id="tour" aria-label="Quick tour" aria-describedby="tour-instructions">
+    <section id="tour-card" class="surface">
+      <div class="spread">
+        <span id="tour-count"></span>
+        <button id="tour-close" type="button" class="square" aria-label="Close tour" title="Close tour (Esc)"><i data-icon="close"></i></button>
+      </div>
+      <div id="tour-instructions" aria-live="polite" aria-atomic="true">
+        <h2 id="tour-heading"></h2>
+        <p id="tour-text"></p>
+      </div>
+      <div class="tour-actions">
+        <button id="tour-back" type="button">Back</button>
+        <button id="tour-next" type="button" class="primary" autofocus>Next</button>
+      </div>
+    </section>
+    <button id="tour-target" type="button"></button>
+  </dialog>
   <noscript>Enable JavaScript to view and edit this garden.</noscript>
   <!-- Three.js r180
 The MIT License

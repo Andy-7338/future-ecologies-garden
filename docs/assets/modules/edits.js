@@ -2,7 +2,7 @@ import {Workspace,compact} from './workspace.js';
 import {findMark} from './annotations.js';
 import {writeLabel,movePerson,FIGURES,cleanLabel} from './marks.js';
 import {blank,repaint,updatePatch,placeSet,groupEdit,editObject} from './model.js';
-import {example,study} from './example.js';
+import {example} from './example.js';
 import {isBed,ZONES,MODULES,footprint,objectName} from './site.js';
 import {makeBed,fillBed,withPlants,optionsFor,individual,plantingName,plantingKeys} from './plants.js';
 import {equipment,coverDraft,isCover,sizeError} from './pieces.js';
@@ -33,9 +33,8 @@ export class Edits extends Workspace {
   }
   load(which) {
     this.tool('select');this.view.top=false;this.view.quarter=0;this.view.fit();
-    const make=which==='blank'?blank:which==='study'?study:example;
-    if(make===study)this.ui.showLabels=true;
-    this.commit(make(this.doc.site),make===blank?'start blank':make===study?'load planting study':'load example','preset');
+    const make=which==='blank'?blank:example;
+    this.commit(make(this.doc.site),make===blank?'start blank':'load example','preset');
     this.notify('Use Undo to return to the previous layout.');
   }
   select(o,p=null,shift=false,open=true) {

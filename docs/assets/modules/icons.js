@@ -1,5 +1,6 @@
 // Original line icons on a common 24-unit grid.
 const paths={
+  tour:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM10 8l6 4-6 4V8Z',
   folder:'M3 19V5c0-1 .5-1.5 1.5-1.5h5L12 6h7.5c1 0 1.5.5 1.5 1.5V19c0 1-.5 1.5-1.5 1.5h-15C3.5 20.5 3 20 3 19Zm0-9.5h18',
   save:'M5 3h12l4 4v12.5c0 1-.5 1.5-1.5 1.5h-15C3.5 21 3 20.5 3 19.5v-15C3 3.5 3.5 3 5 3Zm2 0v6h9V3M7 21v-8h10v8',
   open:'M3 16v3q0 2 2 2h14q2 0 2-2v-3M12 16V3m-6 6 6-6 6 6',

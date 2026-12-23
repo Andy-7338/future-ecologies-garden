@@ -9,6 +9,9 @@ import {compareDesigns} from './compare.js';
 
 const dateFormat=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'});
 const backupHint='Designs stay in this browser. Download a file to keep a backup or open it on another device.';
+const sharing='<details class="design-sharing"><summary>Save and share</summary>'+
+  '<p>Choose <strong>Save</strong> in Edit to name a design. Open <strong>Designs</strong> in this browser to revisit or compare saved versions.</p>'+
+  '<p>Choose <strong>Download file</strong> and send the <strong>.ferl.json</strong> file yourself. The recipient can choose <strong>Open file</strong> to see your design. Nothing is submitted automatically.</p></details>';
 const files=button('db-file','Open file','open','outline')+button('db-download','Download file','download','outline');
 const back=button('db-back','Back to designs','','outline');
 const alertBox='<p id="design-error" role="alert" class="error-text" hidden></p>';
@@ -77,7 +80,7 @@ export class Designs {
     a.stop();a.abortPointer();a.projectMenu(false);a.notify('');
     if(action==='open-file'){this.pickFile();return;}
     if(action==='download'){this.download(this.current);return;}
-    const d=modal('Designs','<p id="reading-designs" role="status">Opening your designs…</p>');
+    const d=modal('Your designs','<p id="reading-designs" role="status">Opening your designs…</p>');
     const loading=$('#reading-designs');
     let warning='',records=[];
     try{records=await savedDesigns();}
@@ -99,8 +102,8 @@ export class Designs {
       '<div class="design-grid">'+this.records.map(savedCard).join('')+'</div>':
       this.unavailable?'':'<div class="no-designs"><h3>No saved designs yet</h3>'+
       '<p>Save your first layout, then try another idea. Compare them here without changing either one.</p></div>';
-    const d=modal('Designs',current+alertBox+
-      (message?'<p role="status" class="design-feedback">'+escapeText(message)+'</p>':'')+cards,
+    const d=modal('Your designs',current+alertBox+
+      (message?'<p role="status" class="design-feedback">'+escapeText(message)+'</p>':'')+sharing+cards,
       '<p class="hint">'+backupHint+'</p><div class="design-commands">'+files+'</div>',true);
     d.classList.add('design-library');
     if(n<3)d.classList.add('few-designs');
