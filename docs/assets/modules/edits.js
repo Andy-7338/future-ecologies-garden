@@ -1,4 +1,5 @@
 import {Workspace,compact} from './workspace.js';
+import {setStake} from './stakes.js';
 import {findMark} from './annotations.js';
 import {writeLabel,movePerson,FIGURES,cleanLabel} from './marks.js';
 import {blank,repaint,updatePatch,placeSet,groupEdit,editObject} from './model.js';
@@ -14,7 +15,7 @@ import {generate} from './layouts.js';
 
 export class Edits extends Workspace {
   clearSelection() {
-    Object.assign(this.ui,{mark:null,movingMark:false,markPreview:null,labelText:'',objects:[],patch:null,placing:null,extend:false,at:-1,byHand:false,plant:'',hoverObject:null});
+    Object.assign(this.ui,{stakeFrom:null,mark:null,movingMark:false,markPreview:null,labelText:'',objects:[],patch:null,placing:null,extend:false,at:-1,byHand:false,plant:'',hoverObject:null});
   }
   commit(next,label,branch) {
     if(!next)return;
@@ -142,6 +143,28 @@ export class Edits extends Workspace {
       this.ui.patch=null;this.ui.sheet=false;
       this.commit(r.next,'erase zone');
     }
+  }
+  stakeTool(at){
+    const bed=this.selected[0];
+    const transfer=at!=null&&bed?.stakes?.[at]?{id:bed.id,at}:null;
+    this.clearSelection();
+    Object.assign(this.ui,{tool:'furniture',piece:'solar',category:'Equipment',stakeFrom:transfer,panel:true,sheet:false});
+    this.render();this.view.canvas.focus({preventScroll:true});
+    this.notify(transfer?'Choose a new spot in this or another planter.':'Click inside a planter to insert the light.');
+  }
+  applyStake(source,dest,repeat=false){
+    const {next,error}=setStake(this.doc,source,dest);
+    if(error){this.notify(error,true);return;}
+    const id=dest?.id??source.id;
+    this.clearSelection();
+    this.ui.preview=null;
+    if(!repeat||source){
+      const o=next.objects.find(o=>o.id===id);
+      Object.assign(this.ui,{objects:[id],tool:'select',panel:true,sheet:!dest&&compact(),plant:o.scheme||''});
+    }
+    const verb=dest?(source?'move':'place'):'remove';
+    this.commit(next,verb+' solar stake');
+    this.notify(dest?'Solar stake in place. Try Overview → Sun & shade → Dusk.':'Solar stake removed.');
   }
   items() {
     const u=this.ui;

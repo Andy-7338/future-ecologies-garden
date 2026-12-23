@@ -1,4 +1,4 @@
-import {botanicalForm} from './botany.js';
+import {botanicalForm,bloom} from './botany.js';
 import {pick,rng,TAU,tone} from './geometry.js';
 
 const greens={
@@ -23,7 +23,8 @@ function forms(B,random,palette) {
 function kumquat(B,random,x,y,z,scale=1) {
   const rad=scale*.97,height=scale*2.08;
   const leaf=forms(B,random,greens.citrus);
-  const bark='#795939';
+  const bark='#795939',detail=rng(Math.round((x+30)*1437+(z+23)*918));
+  const fleck=['#acb436','#52813d','#76a341','#658f3b'];
   const stem=[x+.061*scale,y+height*.31,z-.056*scale];
   B.rod([x,y-.025,z],stem,.113*scale,bark);
   for(let i=0;i<8;i++) {
@@ -40,9 +41,22 @@ function kumquat(B,random,x,y,z,scale=1) {
         const b=t+random()*TAU, len=(.21+random()*.33)*rad;
         leaf('spray',px,py,pz,len*.81,len,b,random()*2-.62,random()*2.2-1.1,.62+.53*k);
       }
+      // Individual outer leaves catch raking light at the edge of a crown.
+      for(let q=0;q<5;q++){
+        const yaw=t+(detail()-.5)*2.6,tilt=detail()*1.7-.58;
+        const L=(.083+.058*detail())*scale,R=(.08+.22*detail())*scale;
+        const joint=[px+Math.sin(yaw)*R,py+.5*R*Math.sin(tilt),pz+Math.cos(yaw)*R];
+        B.rod([px,py,pz],joint,.006*scale,'#827249');
+        for(const side of [-1,1])B.foliage('leaf',...joint,L*.41,L,yaw+side*.64,tilt,side*.37,pick(detail,fleck));
+      }
       if(random()>.28) {
-        const d=scale*(.065+.055*random());
-        B.ball(px+Math.sin(t)*.18,py-.075,pz+Math.cos(t)*.18,d,d*1.12,d,pick(random,['#f5a823','#ec8a23','#f9b849']));
+        const d=scale*(.068+.047*random());
+        const X=px+Math.sin(t)*.18,Y=py-.082,Z=pz+Math.cos(t)*.18;
+        B.rod([px,py,pz],[X,Y+d*.71,Z],.007,'#657337');
+        B.rod([X,Y+d*.71,Z],[X,Y+d*.43,Z],.006,'#667335');
+        B.shape('fruit',X,Y,Z,d,d*1.12,d,pick(random,['#f5a823','#ec8a23','#f9b849']));
+        B.ball(X,Y+d*.535,Z,d*.22,d*.083,d*.22,'#70803a');
+        B.foliage('leaf',X,Y+d*.61,Z,d*.44,d*1.03,t+.46,.17,.22,'#507328');
       }
     }
   }
@@ -60,7 +74,11 @@ function bamboo(B,random,x,y,z) {
       const len=(.21+random()*.38)*(j===9?.75:1);
       const tx=X+Math.sin(a)*len*.50,tz=Z+Math.cos(a)*len*.50;
       B.rod([X,Y,Z],[tx,Y+.132,tz],.012,'#8e9542');
-      for(let k=-1;k<=1;k++)leaf('reed',tx,Y+.132,tz,len*.94,len*1.18,a+k*.89,.61-random()*.8,random()*2.3-1.15,.63+.48*r);
+      for(let k=-1;k<=1;k++){
+        leaf('reed',tx,Y+.132,tz,len*.94,len*1.18,a+k*.89,.61-random()*.8,random()*2.3-1.15,.63+.48*r);
+        B.foliage('leaf',tx,Y+.132,tz,.029,len*.53,a+k*1.05,.72-.51*r+k*.26,.56*k,
+          tone(greens.bamboo[(c+j+k)%5],.77+r*.43));
+      }
     }
   }
 }
@@ -93,11 +111,9 @@ function clump(B,random,x,y,z,kind,size) {
       } else {
         const d=kind==='marigold'?.044+random()*.033:.057;
         const petal=kind==='gardenia'?'#fffbef':pick(random,['#ffb113','#e59211','#fa901b','#fbc334']);
-        for(let i=0;i<5;i++) {
-          const t=i*TAU/5;
-          B.ball(tx+Math.sin(t)*d*.55,ty,tz+Math.cos(t)*d*.55,d,.025,d,petal);
-        }
-        B.ball(tx,ty+.009,tz,d*.91,.03,d*.91,'#b7731b');
+        const marigold=kind==='marigold';
+        bloom(B,[tx,ty,tz],d*1.8,petal,a,marigold?10:6);
+        bloom(B,[tx,ty+.01,tz],d*1.06,marigold?'#ffc840':'#f6edd1',a+.36,marigold?7:5);
       }
     }
   }

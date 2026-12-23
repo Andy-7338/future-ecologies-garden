@@ -1,5 +1,7 @@
 import {N,W,H,STEP,ZONES,point,footprint,floorCells,definition,aisles,isBed} from './site.js';
-import {pathReport} from './access.js';
+import {landings,isRamp} from './ramp.js';
+import {stakePoint} from './stakes.js';
+import {pathReport,rampEntries} from './access.js';
 import {isCover,EQUIPMENT} from './pieces.js';
 const DARK='#183e31', ACTIVE='#036947', ALERT='#ae372c';
 const poly=(c,pts)=>{
@@ -87,6 +89,18 @@ export function paintHUD(canvas,view,ui) {
     c.fillStyle=background;c.beginPath();c.roundRect(u-width/2,v-height/2,width,height,5);c.fill();
     c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(msg,u,v+.4);
   }
+  const drawLandings=(o,col)=>{
+    for(const [j,[x,z,w,d]] of landings(o).entries()){
+      rect(x,z,w,d,col+'28',col,1.5,j===0?.1:0);
+      if(view.ppm>40)label(j===0?'Deck':'Landing',x+w/2,z+d/2,col);
+    }
+  };
+  const lantern=(p,col,msg)=>{
+    const [x,y]=px(p.x,p.z,p.y),[X,Y]=px(p.x,p.z,p.y-.58);
+    c.beginPath();c.moveTo(X,Y);c.lineTo(x,y);c.strokeStyle=col;c.lineWidth=2;c.stroke();
+    c.beginPath();c.arc(x,y,10,0,Math.PI*2);c.fillStyle=col;c.fill();c.strokeStyle='#fff';c.stroke();
+    c.font='600 12px system-ui';c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,x,y);
+  };
   const {grid,patches}=doc,flat=view.zoning;
   const selectedZone=ui.generation?ui.generation.config.scope==='zone'?ui.generation.config.zone:null:ui.patch;
   if(flat) {
@@ -119,14 +133,26 @@ export function paintHUD(canvas,view,ui) {
       const hover=ui.hoverObject===o.id && ui.tool==='select',selected=ui.objects.includes(o.id);
       if(!selected && !hover)continue;
       const {w,h}=footprint(o),y=definition(o).height;
-      if(selected)for(const [x,z,a,b] of aisles(o))rect(x/2,z/2,a/2,b/2,'#287d6019','#18714c77',1);
+      if(selected&&o.stakes)for(const [i,s] of o.stakes.entries())lantern(stakePoint(o,s),ACTIVE,String(i+1));
+      if(selected&&isRamp(o))drawLandings(o,ACTIVE);
+      else if(selected)for(const [x,z,a,b] of aisles(o))rect(x/2,z/2,a/2,b/2,'#287d6019','#18714c77',1);
       const outline=(color,t)=>rect(o.x/2,o.z/2,w/2,h/2,null,color,t,y);
       outline('#fff',selected?5:3);outline(selected?ACTIVE:'#3c8160',selected?3:1.55);
       if(selected)rect(o.x/2,o.z/2,w/2,h/2,'#07785426',ACTIVE,1.6);
     }
   }
+  const positioning=ui.placing&&ui.objects.length===1&&isRamp(doc.objects.find(o=>o.id===ui.objects[0]));
+  if(ui.tool==='furniture'&&ui.piece==='ramp'||positioning){
+    const skip=positioning&&ui.placing==='move'?ui.objects[0]:null;
+    for(const [x,z] of rampEntries(doc,skip)){
+      const vertical=x===0||x===W-1;
+      const X=x/2+(vertical?.15:0),Z=z/2+(vertical?0:.15);
+      rect(X,Z,vertical?.20:.50,vertical?.50:.20,'#168356d9','#ffffffaf',.85,.012);
+    }
+  }
   const b=ui.preview;
   if(b) {
+    if(b.stake?.point)lantern(b.stake.point,b.error?ALERT:ACTIVE,b.error?'×':'+');
     const bad=new Set(b.conflicts||[]);
     for(const i of b.cells||[]) {
       const [x,z]=point(i).map(v=>v*.5);
@@ -137,7 +163,8 @@ export function paintHUD(canvas,view,ui) {
       const {w,h}=footprint(o),x=o.x/2,z=o.z/2,y=definition(o).height;
       const col=b.error?ALERT:ACTIVE;
       rect(x,z,w/2,h/2,col+'44',col,2);
-      for(const [a,d,m,n] of aisles(o))rect(a/2,d/2,m/2,n/2,col+'1a',col+'95',1);
+      if(isRamp(o))drawLandings(o,col);
+      else for(const [a,d,m,n] of aisles(o))rect(a/2,d/2,m/2,n/2,col+'1a',col+'95',1);
       if(isCover(o))for(const i of floorCells(o)) {
         const [u,v]=point(i);rect(u/2,v/2,.5,.5,col+'77',col,1);
       }

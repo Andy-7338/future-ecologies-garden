@@ -2,6 +2,7 @@ import {N,MODULES,ZONES,insidePlot} from './site.js';
 import {EQUIPMENT,isCover,sizeError} from './pieces.js';
 import {MIXES,PLANTS,plantError} from './plants.js';
 import {FIGURES,roofPoint,cleanLabel} from './marks.js';
+import {stakeError} from './stakes.js';
 import {placement} from './access.js';
 import {DEFAULTS} from './layouts.js';
 
@@ -30,8 +31,8 @@ export function cameraState(app) {
   // actual camera rather than the temporary painting view.
   const source=(u.tool==='zones'&&app.priorCamera)||v;
   const {top,quarter,focusPlot,zoom,panX,panY}=source;
-  return {top,quarter,focusPlot,zoom,panX,panY,iso:v.iso,minutes:v.minutes,
-    people:u.people,showLabels:u.showLabels,grid:u.grid};
+  return {top,quarter,focusPlot,zoom,panX,panY,iso:v.iso,minutes:Math.floor(v.minutes),
+    people:u.people,showLabels:u.showLabels,grid:u.grid,...(u.lamps===false?{lamps:false}:{})};
 }
 export function designData(doc,view,name=doc.name) {
   return {format:FORMAT,version:VERSION,doc:{...doc,name:cleanName(name)},view:{...view}};
@@ -54,7 +55,8 @@ export function studyDate(iso){
   return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===iso;
 }
 function validateView(v){
-  fields(v,['top','quarter','focusPlot','zoom','panX','panY','iso','minutes','people','showLabels','grid'],'view');
+  fields(v,['top','quarter','focusPlot','zoom','panX','panY','iso','minutes','people','showLabels','grid','lamps'],'view');
+  check(v.lamps===undefined||bool(v.lamps),'evening lights');
   check([v.top,v.focusPlot,v.people,v.showLabels,v.grid].every(bool)&&int(v.quarter,0,3)&&
     num(v.zoom,.48,8)&&num(v.panX,-1e6,1e6)&&num(v.panY,-1e6,1e6),'camera');
   check(studyDate(v.iso)&&int(v.minutes,0,1439),'sun settings');
@@ -70,9 +72,9 @@ function validateGeneration(g){
 }
 function validateObject(o){
   const bed=known(MODULES,o.kind);
-  check(bed||known(EQUIPMENT,o.kind),'catalogue item');
+  check(bed||known(EQUIPMENT,o.kind)&&!EQUIPMENT[o.kind].inBed,'catalogue item');
   const keys=['id','x','z','turn','kind','locked','manual','assembly'];
-  fields(o,keys.concat(bed?['plants','productive','scheme']:['size']),'object fields');
+  fields(o,keys.concat(bed?['plants','productive','scheme','stakes']:['size']),'object fields');
   check(int(o.turn,0,3)&&bool(o.locked)&&(o.manual===undefined||bool(o.manual)),'object settings');
   if(o.size!==undefined){
     fields(o.size,['width','depth','height'],'shade dimensions');
@@ -81,6 +83,13 @@ function validateObject(o){
   check(insidePlot(o),'placement');
   if(!bed)return;
   check(list(o.plants,128)&&bool(o.productive)&&(o.scheme===''||known(PLANTS,o.scheme)||known(MIXES,o.scheme)),'planter');
+  if(o.stakes!==undefined){
+    check(list(o.stakes,32),'solar stakes');
+    for(const [i,p] of o.stakes.entries()){
+      fields(p,['u','v'],'solar stake');
+      check(!stakeError(o,p,i),'solar stake position');
+    }
+  }
   const partial={...o,plants:[]};
   for(const p of o.plants){
     fields(p,['species','u','v','manual'],'plant');

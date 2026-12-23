@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {rampMesh,solarStake} from './equipment.js';
 import {tiers,tumbler,rockPool} from './fixtures.js';
 import {EQUIPMENT,components,pieceSpec} from './pieces.js';
 import {footprint} from './site.js';
@@ -28,11 +29,12 @@ function sail(parent,X,Z,angle,w,d,height) {
 
 export function buildPiece(B,parent,o) {
   const spec=pieceSpec(o),{w,h}=footprint(o),ox=o.x*.5+w*.25,oz=o.z*.5+h*.25;
-  const angle=o.turn*Math.PI/2,c=Math.cos(angle),s=Math.sin(angle),random=rng((o.id||1)*73);
+  // Exact quarter-turns keep edge-mounted ramps flush with the slab.
+  const angle=o.turn*Math.PI/2,c=Math.round(Math.cos(angle)),s=Math.round(Math.sin(angle)),random=rng((o.id||1)*73);
   const wood=(k=1)=>tone(WOOD,(.89+.19*random())*k);
   // A local coordinate frame for each item within a multi-seat combination.
   for(const [kind,x0,z0,turn] of components(o.kind)) {
-    const a=angle+turn*Math.PI/2,C=Math.cos(a),S=Math.sin(a);
+    const a=angle+turn*Math.PI/2,C=Math.round(Math.cos(a)),S=Math.round(Math.sin(a));
     const cx=ox+x0*c-z0*s,cz=oz+x0*s+z0*c;
     const pos=(x,y,z)=>[cx+x*C-z*S,y,cz+x*S+z*C];
     const box=(x,y,z,l,b,d,color)=>B.box(...pos(x,y,z),l,b,d,color,-a);
@@ -40,13 +42,16 @@ export function buildPiece(B,parent,o) {
     const plankTop=(height,thick,count=5)=>{
       for(let j=0;j<count;j++)box(0,height-thick/2,(j+.5-count/2)*d/count,l,thick,d/count-.004,wood());
     };
-    if(kind==='tiers')tiers(B,pos,box,wood);
+    if(kind==='solar')solarStake(B,cx,.08,cz);
+    else if(kind==='ramp')rampMesh(B,parent,pos,a);
+    else if(kind==='tiers')tiers(B,pos,box,wood);
     else if(kind==='tumbler')tumbler(B,pos,box,a);
     else if(kind==='rock')rockPool(B,pos,box,random);
     else if(kind==='bench'||kind==='longBench') {
       box(0,.026,0,l-.09,.052,d-.09,DARK);
       box(0,.222,0,l-.007,.349,d-.006,wood(.91));
       plankTop(.45,.055,4);
+      B.shape('strip',...pos(0,.085,d/2+.003),l-.18,.012,.008,'#d7c6a9',-a);
       for(const k of [-1,1]) {
         box(k*(l/2-.011),.219,0,.022,.354,d-.009,wood(.85));
         for(let j=0;j<3;j++)box(0,.136+j*.091,k*(d/2-.002),l-.023,.004,.004,'#845832');
@@ -77,6 +82,7 @@ export function buildPiece(B,parent,o) {
       else {
         for(const x of [-px,0,px])box(x,H-.205,0,.145,.20,d-.02,wood());
         for(const z of [-pz,pz])box(0,H-.36,z,l-.02,.21,.157,wood(.93));
+        for(const x of [-px,0,px])B.shape('strip',...pos(x,H-.31,0),.035,.013,d-.45,'#ebd9b8',-a);
         const n=Math.max(2,Math.round((d-.15)/.207));
         for(let j=0;j<=n;j++)box(0,H-.055,-d/2+.075+j*(d-.15)/n,l-.012,.11,.129,wood(1.09));
       }

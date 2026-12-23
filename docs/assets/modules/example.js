@@ -29,7 +29,15 @@ export function example(site) {
     if(error)throw new Error('Example at '+o.x+','+o.z+' · '+error);
     doc=next;
   }
-  function bed(kind,x,z,crop,turn=0) {add(makeBed(kind,x,z,turn,crop));}
+  function bed(kind,x,z,crop,turn=0) {
+    const o=makeBed(kind,x,z,turn,crop);
+    // Standalone solar accents where the main paths meet teaching beds.
+    const corners={'10,10':[1.82,.82],'14,5':[.82,.18],'14,18':[.18,.18],
+      '20,19':[.18,.18],'20,23':[1.82,.18],'28,22':[1.82,.82]};
+    const p=corners[x+','+z];
+    if(p)o.stakes=[{u:p[0],v:p[1]}];
+    add(o);
+  }
   add(equipment('pergola',20,4));
   add(equipment('six',21,6));
   add(equipment('six',27,6));

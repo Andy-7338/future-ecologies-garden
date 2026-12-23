@@ -3,9 +3,11 @@ import {Designs} from './designs.js';
 import {Edits} from './edits.js';
 import {findMark} from './annotations.js';
 import {compact} from './workspace.js';
+import {PathView} from './path-view.js';
 import {bindInput} from './input.js';
 import {bindPlants} from './plant-input.js';
 import {showPlant,library,filterPlants} from './plant-library.js';
+import {duskMinute} from './solar.js';
 import {BASE_SITE} from './site.js';
 import {pieces,EQUIPMENT} from './pieces.js';
 import {cropsFor,PLANTS} from './plants.js';
@@ -17,6 +19,7 @@ class Garden extends Edits {
   constructor() {
     super();
     this.designs=new Designs(this);
+    this.path=new PathView(this);
     bindInput(this);bindPlants(this);
     document.addEventListener('click',e=>{
       const b=e.target.closest('button,[data-action]');
@@ -50,7 +53,12 @@ class Garden extends Edits {
       if(e.target.id==='rename-text'){e.preventDefault();this.action('rename');}
     });
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('#project'))this.projectMenu(false);});
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.stop();});
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden)this.stop();
+      else this.view.invalidate();
+    });
+    this.view.motion.addEventListener('change',()=>this.view.invalidate());
+    document.addEventListener('close',()=>this.view.invalidate(),true);
     this.render();
     if(location.hash==='#designs')this.designs.start('designs');
   }
@@ -61,7 +69,9 @@ class Garden extends Edits {
     $('#document-switch').setAttribute('aria-expanded',String(open));
   }
   stop() {
-    clearInterval(this.playTimer);
+    cancelAnimationFrame(this.playTimer);
+    const v=this.view;
+    if(this.ui.playing&&!Number.isInteger(v.minutes))v.setSun(v.iso,Math.floor(v.minutes));
     this.ui.playing=false;
     this.updateTime();
   }
@@ -73,16 +83,24 @@ class Garden extends Edits {
     const v=this.view;
     if(v.minutes>=1185||v.minutes<300)v.setSun(v.iso,300);
     this.ui.playing=true;this.updateTime();
-    this.playTimer=setInterval(()=>{
-      const m=Math.min(1200,v.minutes+5);
-      v.setSun(v.iso,m);this.updateTime();
+    let last=performance.now();
+    const tick=now=>{
+      if(!this.ui.playing)return;
+      // Accumulate fractional Shanghai minutes. Cap long frames rather
+      // than jumping across sunset after a busy frame or a hidden tab.
+      const m=Math.min(1200,v.minutes+Math.max(0,Math.min(80,now-last))*.02167);
+      const changed=Math.floor(m)!==Math.floor(v.minutes);
+      last=now;v.setSun(v.iso,m);
+      if(changed)this.updateTime();
       if(m>=1200)this.stop();
-    },100);
+      else this.playTimer=requestAnimationFrame(tick);
+    };
+    this.playTimer=requestAnimationFrame(tick);
   }
   mode(mode) {
     const u=this.ui;
     if(u.mode===mode||u.generation)return;
-    this.stop();this.abortPointer();this.projectMenu(false);
+    this.path.exit(false);this.stop();this.abortPointer();this.projectMenu(false);
     if(u.tool==='zones')this.exitPlan();
     if(mode==='overview')this.priorSelection={objects:u.objects,patch:u.patch,plant:u.plant};
     this.clearSelection();
@@ -123,6 +141,7 @@ class Garden extends Edits {
   }
   cancel() {
     const u=this.ui;
+    if(this.path.active){this.path.exit();return;}
     if(u.generation){this.endPreview(false);return;}
     if(u.sun||u.sheet){this.closePanel();return;}
     if(u.mode==='overview')return;
@@ -152,6 +171,7 @@ class Garden extends Edits {
     if(['north','east','west'].includes(field)) {
       this.commit({...this.doc,site:{...this.doc.site,[field]:n.valueAsNumber}},'change site estimates');return;
     }
+    if(n.id==='evening'){u.lamps=n.checked;v.lamps=u.lamps;v.setSun(v.iso,v.minutes);return;}
     if(u.mode!=='edit')return;
     if(['grid','people','labels'].includes(n.id)){
       u[n.id==='labels'?'showLabels':n.id]=n.checked;
@@ -186,6 +206,7 @@ class Garden extends Edits {
     }
     if(u.mode==='overview') {
       switch(a) {
+        case 'path':this.path.action(b);return;
         case 'toggle-labels':case 'toggle-people': {
           if(u.existing)return;
           const key=a==='toggle-labels'?'showLabels':'people';
@@ -197,6 +218,10 @@ class Garden extends Edits {
           if(u.sun){this.closePanel();return;}
           u.panel=true;u.sheet=compact();u.sun=true;this.render();return;
         case 'roof':u.existing=b==='existing';this.render();return;
+        case 'dusk':
+          this.time(v.iso,duskMinute(v.iso));
+          if(u.compactSun)$('[data-detail=sun-more]').open=false;
+          return;
         case 'preset':
           this.time(v.iso.slice(0,5)+b,Number(c));
           if(u.compactSun)$('[data-detail=sun-more]').open=false;
@@ -260,14 +285,18 @@ class Garden extends Edits {
       case 'clear-bed':this.plant('');return;
       case 'specimen':u.at=Number(b);u.plant=this.selected[0].plants[u.at].species;break;
       case 'remove-plant':this.removePlant();return;
+      case 'stake-add':this.stakeTool();return;
+      case 'stake-move':this.stakeTool(Number(b));return;
+      case 'stake-delete':this.applyStake({id:this.selected[0].id,at:Number(b)},null);return;
       case 'category':
-        u.category=b;u.sizeOpen=false;u.piece=pieces.find(k=>EQUIPMENT[k].section===b);u.turn=0;break;
-      case 'piece':u.piece=b;u.turn=0;u.sizeOpen=!!EQUIPMENT[b].overhead;u.sheet=compact()&&u.sizeOpen;break;
+        u.stakeFrom=null;u.category=b;u.sizeOpen=false;u.piece=pieces.find(k=>EQUIPMENT[k].section===b);u.turn=0;break;
+      case 'piece':u.stakeFrom=null;u.preview=null;u.piece=b;u.turn=0;u.sizeOpen=!!EQUIPMENT[b].overhead;u.sheet=compact()&&u.sizeOpen;break;
       case 'resize':case 'reset-size':this.resizeShade(a==='reset-size');return;
       case 'join':this.joinBench(b);return;
       case 'move':case 'copy':u.placing=a;u.sheet=false;break;
       case 'rotate':
         if(u.tool==='select'){this.transform({type:'rotate'});return;}
+        if(u.tool==='furniture'&&['solar','ramp'].includes(u.piece))return;
         u.turn=(u.turn+1)%4;break;
       case 'lock':this.transform({type:'toggle-lock'});return;
       case 'remove':this.transform({type:'remove'});return;
@@ -279,6 +308,10 @@ class Garden extends Edits {
       default:return;
     }
     this.render();
+    if(a==='piece'&&['solar','ramp'].includes(b)){
+      if(compact())this.notify(b==='solar'?'Tap inside a planter to place the light.':'Tap a concrete edge with clear landings on both sides.');
+      else $('#inspector .piece-info')?.scrollIntoView({block:'nearest'});
+    }
     if(a==='piece'&&EQUIPMENT[b].overhead)$('#inspector .cover-form')?.scrollIntoView({block:'nearest'});
     if(a==='rotate')this.repreview();
   }

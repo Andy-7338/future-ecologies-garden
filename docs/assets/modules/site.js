@@ -86,6 +86,8 @@ export function floorCells(o) {
 export function aisles(o) {
   const {x,z}=o,{w,h}=footprint(o);
   const sides=[[x,z-2,w,2],[x+w,z,2,h],[x,z+h,w,2],[x-2,z,2,h]];
+  // Protect all half-metre cells touched by the 1.60 m lower landing.
+  if(o.kind==='ramp')return [[[x,z+h,w,4],[x-4,z,4,h],[x,z-4,w,4],[x+w,z,4,h]][o.turn]];
   if(o.productive)return [sides[o.turn%2],sides[o.turn%2+2]];
   if(EQUIPMENT[o.kind]?.apron||EQUIPMENT[o.kind]?.front)return [sides[(o.turn+2)%4]];
   return [];

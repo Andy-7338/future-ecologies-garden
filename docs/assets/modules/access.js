@@ -1,5 +1,6 @@
 import {W,H,N,index,inside,insidePlot,occupied,footprint,strips,floorCells,isBed} from './site.js';
 import {EQUIPMENT,isCover,pieceSpec,sizeError} from './pieces.js';
+import {isRamp,rampError,snapRamp} from './ramp.js';
 import {plantHeight} from './plants.js';
 
 // Each side of the slab meets at least a metre of timber decking. Pad the
@@ -17,7 +18,7 @@ export function walkable(solids) {
   // Cell-only flood fills would allow gaps of 50 cm and diagonal squeezes.
   const allowed=new Uint8Array(extCell.length), valid=new Uint8Array(extCell.length);
   const reach=new Uint8Array(extCell.length);
-  for(let i=0;i<extCell.length;i++)allowed[i]=extCell[i]<0||!solids[extCell[i]];
+  for(let i=0;i<extCell.length;i++)allowed[i]=extCell[i]<0||!solids[extCell[i]]||isRamp(solids[extCell[i]]);
   for(let y=0;y<ROWS-1;y++)for(let x=0;x<COLS-1;x++) {
     const i=y*COLS+x;
     valid[i]=allowed[i]&allowed[i+1]&allowed[i+COLS]&allowed[i+COLS+1];
@@ -45,6 +46,7 @@ export function spatialMap(doc,skip=null) {
   return {solids,aprons,covers};
 }
 export function obstructs(kind,o) {
+  if(isRamp(o))return kind==='clear';
   return kind==='clear'||kind==='path'||(kind==='open'&&(!EQUIPMENT[o.kind]||isCover(o)||EQUIPMENT[o.kind]?.apron));
 }
 export function walking(objects,solids) {
@@ -84,6 +86,11 @@ function high(o,cover) {
 export const TOO_TALL='Move tall planting clear of the shade structure.';
 export const ACCESS_ERROR='Leave 1 m clear along both long sides of productive beds and in front of equipment or tiered seating.';
 export function placement(doc,o,skip=null,map=spatialMap(doc,skip)) {
+  if(EQUIPMENT[o.kind]?.inBed)return 'Select a planter to hold the solar stake.';
+  if(isRamp(o)){
+    const error=rampError(o);
+    if(error)return error;
+  }
   if(isCover(o)&&o.size&&sizeError(o.size))return sizeError(o.size);
   if(!insidePlot(o))return 'Move the whole piece inside the 18 × 15 m slab.';
   const {solids,aprons,covers}=map;
@@ -97,10 +104,14 @@ export function placement(doc,o,skip=null,map=spatialMap(doc,skip)) {
   }
   for(const i of base) {
     if(solids[i])return 'The footprints overlap. Move to a free position.';
+    if(isRamp(aprons[i]))return 'Keep the ramp landing clear for 1.60 m.';
     if(aprons[i])return ACCESS_ERROR;
     if(obstructs(doc.patches[doc.grid[i]]?.kind,o))return 'Keep paths and reserved space clear. Choose another location.';
   }
-  for(const a of strips(o))for(const i of a)if(solids[i])return ACCESS_ERROR;
+  for(const a of strips(o))for(const i of a){
+    if(isRamp(o)&&solids[i])return 'Leave 1.60 m clear at the foot of the ramp.';
+    if(solids[i])return ACCESS_ERROR;
+  }
   const next=solids.slice();
   for(const i of base)next[i]=o;
   return walking(doc.objects.filter(p=>p.id!==skip).concat(o),next);
@@ -114,4 +125,20 @@ export function pathReport(doc) {
       wide[i]=wide[i+1]=wide[i+W]=wide[i+W+1]=1;
   }
   return path.flatMap((on,i)=>on&&!wide[i]?[i]:[]);
+}
+
+// The placement overlays use the same test as insertion. Compute the
+// valid half-metre entry points once for each immutable design.
+const entries=new WeakMap();
+export function rampEntries(doc,skip=null){
+  let cache=entries.get(doc);
+  if(!cache){cache=new Map();entries.set(doc,cache);}
+  if(cache.has(skip))return cache.get(skip);
+  const map=spatialMap(doc,skip),points=[];
+  for(const z of [0,H-1])for(let x=1;x<W-1;x++)
+    if(!placement(doc,snapRamp(x,z),skip,map))points.push([x,z]);
+  for(const x of [0,W-1])for(let z=1;z<H-1;z++)
+    if(!placement(doc,snapRamp(x,z),skip,map))points.push([x,z]);
+  cache.set(skip,points);
+  return points;
 }

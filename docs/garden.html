@@ -890,6 +890,67 @@ body[data-mode=overview] #quick-tour,#stage[data-tool=generate] #quick-tour{disp
 @media (max-height:510px) and (max-width:520px) {
   #view-tools{inset-block-start:54px}
 }
+.pieces .piece-info{grid-column:1/-1;min-width:0}
+.piece-info .cover-form{margin:0}
+.stake-list{padding-block:3px}
+.stake-list[open]>button{margin-top:7px}
+.stake-list .row{gap:4px}
+.stake-list summary{cursor:pointer;color:var(--primary);font-weight:550}
+
+/* Path view stays in Overview and leaves the time control accessible. */
+#path-tools {
+  position:absolute;bottom:calc(var(--dock-gap) + env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%);align-items:center;width:max-content;max-width:calc(100% - 14px);
+  display:flex;padding:4px;gap:3px;z-index:2;
+}
+#path-start,#pin-hint,#path-walk,#path-map button{color:var(--primary)}
+#path-tools button,#path-map button{white-space:nowrap;min-block-size:39px}
+#path-tools .divider{height:20px;margin-inline:4px}
+#path-tools [data-action="path:back"] svg{transform:rotate(180deg)}
+#path-map {
+  position:absolute;inset-block-start:var(--gutter);inset-inline-end:var(--gutter);
+  padding:4px;align-items:center;flex-direction:column;background:#fffef4e8;
+}
+#path-plan{width:128px;border-radius:10px}
+#path-map button{min-block-size:33px;width:100%;font-size:var(--small);padding:3px 6px}
+#pin-hint{align-items:center;gap:8px;padding-inline:9px;font-size:var(--small);font-weight:550}
+#stage:is([data-path=pin],[data-path=walk]) #notice{inset-block-end:calc(var(--dock-gap) + 60px + env(safe-area-inset-bottom))}
+#stage.with-panel:not(.compact-sun) #path-tools{left:var(--note-x)}
+body[data-mode=edit] :is(#path-tools,#path-map),#path-exit,#pin-hint,#path-walk,#path-map,
+#stage:is([data-path=pin],[data-path=walk]) #path-start,
+#stage[data-path=walk] :is(#view-tools,#compass,#scale,#project),
+#stage[data-path=pin] #scale {display:none}
+#stage:is([data-path=pin],[data-path=walk]) #path-exit,
+#stage[data-path=pin] #pin-hint,#stage[data-path=walk] :is(#path-map,#path-walk){display:flex;align-items:center}
+#stage.compact-sun #path-tools{bottom:calc(109px + env(safe-area-inset-bottom))}
+#stage.compact-sun:is([data-path=pin],[data-path=walk]) #notice{bottom:calc(168px + env(safe-area-inset-bottom))}
+#stage.compact-sun:has(#sun-more-label):has([data-detail=sun-more][open]) #path-tools{display:none}
+@media(max-width:790px),(max-height:510px){
+  #stage:is([data-path=pin],[data-path=walk]) #light-status{display:none}
+  #stage:not([data-path=pin],[data-path=walk]) #path-tools{left:auto;right:var(--gutter);transform:none}
+  #stage.compact-sun:not([data-path=pin],[data-path=walk]) #path-tools{bottom:auto;top:118px}
+  #path-plan{width:86px}
+  #path-map button{font-size:var(--caption)}
+  #path-map button svg,#path-exit span{display:none}
+  #path-tools button{padding-inline:7px;min-block-size:38px;gap:4px}
+  #path-tools .square,#path-exit{inline-size:36px}
+  #path-tools .divider{margin-inline:2px}
+  #path-tools{gap:1px}
+  #pin-hint{padding-inline:5px}
+}
+@media(max-height:510px){
+  #stage.compact-sun #path-tools{bottom:86px}
+  #path-plan{width:70px}
+}
+@media(max-width:355px){
+  #path-tools [data-action="path:move"] svg{display:none}
+  #path-tools .square,#path-exit{inline-size:34px}
+}
+
+
+#stage.dusk:not(.zoomed) :is(#project .site-size,#overview-name,#compass){color:#f5f7f6;text-shadow:0 1px 5px #121e33b0}
+#stage.dusk:not(.zoomed) #project .site-size span{color:inherit}
+
 
 </style>
 <link rel="modulepreload" href="assets/modules/three.module.min.js">
@@ -898,6 +959,7 @@ body[data-mode=overview] #quick-tour,#stage[data-tool=generate] #quick-tour{disp
 <link rel="modulepreload" href="assets/modules/annotations.js">
 <link rel="modulepreload" href="assets/modules/architecture.js">
 <link rel="modulepreload" href="assets/modules/arrangements.js">
+<link rel="modulepreload" href="assets/modules/atmosphere.js">
 <link rel="modulepreload" href="assets/modules/botany.js">
 <link rel="modulepreload" href="assets/modules/catalogue.js">
 <link rel="modulepreload" href="assets/modules/compare.js">
@@ -908,7 +970,9 @@ body[data-mode=overview] #quick-tour,#stage[data-tool=generate] #quick-tour{disp
 <link rel="modulepreload" href="assets/modules/designs.js">
 <link rel="modulepreload" href="assets/modules/dialogs.js">
 <link rel="modulepreload" href="assets/modules/edits.js">
+<link rel="modulepreload" href="assets/modules/equipment.js">
 <link rel="modulepreload" href="assets/modules/example.js">
+<link rel="modulepreload" href="assets/modules/finish.js">
 <link rel="modulepreload" href="assets/modules/fixtures.js">
 <link rel="modulepreload" href="assets/modules/foliage.js">
 <link rel="modulepreload" href="assets/modules/furniture.js">
@@ -917,23 +981,30 @@ body[data-mode=overview] #quick-tour,#stage[data-tool=generate] #quick-tour{disp
 <link rel="modulepreload" href="assets/modules/input.js">
 <link rel="modulepreload" href="assets/modules/layouts.js">
 <link rel="modulepreload" href="assets/modules/light.js">
+<link rel="modulepreload" href="assets/modules/lighting.js">
 <link rel="modulepreload" href="assets/modules/map.js">
 <link rel="modulepreload" href="assets/modules/marks.js">
+<link rel="modulepreload" href="assets/modules/materials.js">
 <link rel="modulepreload" href="assets/modules/modal.js">
 <link rel="modulepreload" href="assets/modules/model.js">
 <link rel="modulepreload" href="assets/modules/panels.js">
+<link rel="modulepreload" href="assets/modules/path-view.js">
 <link rel="modulepreload" href="assets/modules/people.js">
 <link rel="modulepreload" href="assets/modules/pieces.js">
 <link rel="modulepreload" href="assets/modules/plant-input.js">
 <link rel="modulepreload" href="assets/modules/plant-library.js">
 <link rel="modulepreload" href="assets/modules/plants.js">
+<link rel="modulepreload" href="assets/modules/portraits.js">
 <link rel="modulepreload" href="assets/modules/proposals.js">
+<link rel="modulepreload" href="assets/modules/ramp.js">
 <link rel="modulepreload" href="assets/modules/site.js">
 <link rel="modulepreload" href="assets/modules/solar.js">
+<link rel="modulepreload" href="assets/modules/stakes.js">
 <link rel="modulepreload" href="assets/modules/surfaces.js">
 <link rel="modulepreload" href="assets/modules/thumbnails.js">
 <link rel="modulepreload" href="assets/modules/tour.js">
 <link rel="modulepreload" href="assets/modules/view.js">
+<link rel="modulepreload" href="assets/modules/walk.js">
 <link rel="modulepreload" href="assets/modules/workspace.js">
 </head>
 <body data-mode="overview">
@@ -1019,6 +1090,25 @@ body[data-mode=overview] #quick-tour,#stage[data-tool=generate] #quick-tour{disp
         <button class="square" data-action="out" aria-label="Zoom out" title="Zoom out (−)"><i data-icon="minus"></i></button>
       </div>
     </div>
+    <div id="path-tools" class="surface" role="group" aria-label="Path view">
+      <button data-action="path:start" id="path-start" aria-describedby="path-help" title="Place an eye-level viewpoint on the roof"><i data-icon="pin"></i>Path view</button>
+      <span id="pin-hint"><i data-icon="pin"></i>Place a pin on an open path</span>
+      <div id="path-walk">
+        <button data-action="path:move" title="Choose a new viewpoint"><i data-icon="pin"></i>Move pin</button>
+        <span class="divider"></span>
+        <button class="square" data-action="path:left" title="Look left (←)" aria-label="Look left"><i data-icon="back"></i></button>
+        <button class="square" data-action="path:forward" title="Step forward (↑)" aria-label="Step forward"><i data-icon="forward"></i></button>
+        <button class="square" data-action="path:back" title="Step back (↓)" aria-label="Step back"><i data-icon="forward"></i></button>
+        <button class="square" data-action="path:right" title="Look right (→)" aria-label="Look right"><i data-icon="next"></i></button>
+        <span class="divider"></span>
+      </div>
+      <button data-action="path:exit" id="path-exit" title="Exit Path view (Esc)" aria-label="Exit Path view"><i data-icon="close"></i><span>Exit</span></button>
+    </div>
+    <div id="path-map" class="surface">
+      <canvas id="path-plan" width="270" height="210" aria-hidden="true"></canvas>
+      <button data-action="path:height" class="numeric" title="Switch between standing and seated eye height" aria-label="Change eye height, currently 1.60 metres"><i data-icon="person"></i><span>1.60 m</span></button>
+    </div>
+    <p id="path-help" class="sr">Click an open spot on the roof or move the pin using the arrow keys and press Enter. Drag to look around. The left and right arrows turn. Up and down step forward and back. Escape returns to the roof.</p>
     <button id="light-status" class="surface" data-action="sun" aria-label="Adjust sun and shade" aria-controls="inspector">
       <span id="sun-icon"><i data-icon="sun"></i></span>
       <span><strong id="solar-stamp">21 Jun · 09:15</strong><small>Shanghai · Approximate</small></span>

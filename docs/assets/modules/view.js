@@ -1,5 +1,9 @@
 import * as T from './three.module.min.js';
 import {ROOF, WIDTH,DEPTH, definition,footprint,clamp,buildings} from './site.js';
+import {atmosphere} from './atmosphere.js';
+import {createSurfaces} from './materials.js';
+import {GardenLights} from './lighting.js';
+import {makePass} from './finish.js';
 import {sunPosition} from './solar.js';
 import {slab,clearGroup,canvasOf,texture,floorPlane} from './geometry.js';
 import {isCover} from './pieces.js';
@@ -16,12 +20,14 @@ export class GardenView {
     if(source)this.renderer=source.renderer;
     else {
       this.renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
-      this.renderer.setPixelRatio(Math.min(2,Math.max(1.5,devicePixelRatio)));
+      this.compactGPU=matchMedia('(pointer:coarse)').matches&&screen.width<=1024;
       this.renderer.shadowMap.enabled=true;
       this.renderer.shadowMap.autoUpdate=false;
-      this.renderer.shadowMap.type=T.PCFSoftShadowMap;
+      this.renderer.shadowMap.type=T.PCFShadowMap;
+      this.motion=matchMedia('(prefers-reduced-motion: reduce)');
     }
     this.scene=new T.Scene();
+    this.eye=new T.PerspectiveCamera(54,1,.047,110);
     this.camera=new T.OrthographicCamera(-1,1,1,-1,.1,220);
     for(const key of ['roof','garden','people','masses','ink','ghost']) {
       const group=new T.Group();group.name=key;
@@ -29,15 +35,20 @@ export class GardenView {
     }
     if(source)this.roof.add(source.roof.clone());
     else this.existingGreen=buildRoof(this.roof);
+    this.lamps=true;
+    this.fields=new GardenLights(this);
+    this.surfaces=createSurfaces(this.fields);
+    this.surfaces.apply(this.roof,true);
     this.hemi=new T.HemisphereLight('#fffef6','#eae5da',1.8);
     this.light=new T.DirectionalLight('#fff2d6',2.24);
     this.light.castShadow=true;
     this.light.target.position.set(7.5,0,6);
-    this.light.shadow.mapSize.set(3072,3072);
+    const resolution=this.compactGPU?2048:3072;
+    this.light.shadow.mapSize.set(resolution,resolution);
     Object.assign(this.light.shadow.camera,{left:-21,right:21,top:21,bottom:-21,near:.5,far:170});
     this.light.shadow.camera.updateProjectionMatrix();
-    this.light.shadow.normalBias=.018;
-    this.light.shadow.bias=-.00009;
+    this.light.shadow.normalBias=.012;
+    this.light.shadow.bias=-.000047;
     this.light.shadow.radius=2;
     this.fill=new T.DirectionalLight('#e7f2ff',.45);
     this.fill.position.set(-5,9,-12);
@@ -51,7 +62,7 @@ export class GardenView {
     if(source){
       this.insets={left:5,right:5,bottom:5,top:5};
       this.light.shadow.mapSize.set(1536,1536);
-      this.scene.background=new T.Color('#f5f5f0');
+      this.paper=new T.Color('#f5f5f0');
       return;
     }
     this.makeOverlay();
@@ -107,11 +118,13 @@ export class GardenView {
     const site=doc.site;
     if(this.doc?.objects!==doc.objects) {
       clearGroup(this.garden);buildGarden(this.garden,doc.objects);
+      this.surfaces.apply(this.garden);
       this.shadowDirty=true;
     }
     if(this.doc?.objects!==doc.objects||this.doc?.people!==doc.people){
       this.actors=peopleFor(doc);
       clearGroup(this.people);buildPeople(this.people,this.actors);
+      this.surfaces.apply(this.people);
       this.shadowDirty=true;
     }
     if(this.doc?.site!==site) {
@@ -131,28 +144,29 @@ export class GardenView {
     this.garden.visible=!zoning&&!existing;
     this.people.visible=this.garden.visible&&figures;
     this.masses.visible=!zoning;
+    this.fields.layout(this.doc,this.garden.visible);
     this.setSun(this.iso||'2026-06-21',this.minutes??555);
   }
   setSun(iso,minutes) {
     if(this.iso!==iso || this.minutes!==minutes) this.shadowDirty=true;
     this.iso=iso;this.minutes=minutes;
     this.sun=sunPosition(iso,minutes,this.doc.site.north);
-    const {x,y,z,daylight}=this.sun;
-    const design=!this.zoning;
+    const {x,y,z}=this.sun;
     this.light.position.copy(this.light.target.position).addScaledVector(new T.Vector3(x,y,z),81);
-    this.light.visible=design && daylight;
-    this.light.intensity=2.09*Math.min(1,Math.max(0,y*6));
-    this.light.color.set('#fff8eb').lerp(new T.Color('#ffbb78'),Math.max(0,1-y*2.7));
-    this.hemi.intensity=design ? 1.31+.46*clamp((y+.08)*4,0,1) : 2.71;
-    this.hemi.color.set(design && !daylight?'#c3d6fc':'#fffef9');
-    this.fill.intensity=design?(daylight?.54:.19):.46;
+    this.sky=atmosphere(this.sun,this);
+    const lamps=this.garden.visible&&this.lamps?this.sky.lamp:0;
+    this.surfaces.update(this.sky,lamps);
+    this.fields.intensity(lamps);
     this.invalidate();
     return this.sun;
   }
   resize() {
     this.width=Math.max(2,this.canvas.clientWidth);
     this.height=Math.max(2,this.canvas.clientHeight);
-    this.renderer.setSize(this.width,this.height,false);
+    const ratio=Math.min(2,Math.max(1.5,devicePixelRatio),Math.sqrt((this.compactGPU?2.2e6:4.5e6)/(this.width*this.height)));
+    this.renderer.setDrawingBufferSize(this.width,this.height,ratio);
+    this.eye.aspect=this.width/this.height;
+    this.eye.updateProjectionMatrix();
     this.updateCamera();
   }
   setInsets(insets) {
@@ -231,16 +245,41 @@ export class GardenView {
     }
     return preferCover?(cover||best):(best||cover);
   }
-  invalidate() {
-    if(this.offscreen||this.scheduled)return;
-    this.scheduled=requestAnimationFrame(()=>{
-      this.scheduled=0;
-      if(this.shadowDirty && this.light.visible) {
-        this.renderer.shadowMap.needsUpdate=true;
-        this.shadowDirty=false;
+  renderScene(){
+    const camera=this.walking?this.eye:this.camera;
+    if(this.shadowDirty&&(this.light.visible||this.fields.spots.some(l=>l.visible))){
+      this.renderer.shadowMap.needsUpdate=true;
+      for(const l of this.fields.spots)if(l.visible)l.shadow.needsUpdate=true;
+      this.shadowDirty=false;
+    }
+    this.scene.background=this.zoning&&this.paper||null;
+    const r=this.renderer,reset=r.info.autoReset;
+    try{
+      r.info.autoReset=false;r.info.reset();
+      if(this.zoning)r.render(this.scene,camera);
+      else {
+        this.pass??=makePass(r,this.offscreen||this.compactGPU,this.surfaces.cloudMap);
+        this.pass.render(this.scene,camera,this.sky);
       }
-      this.renderer.render(this.scene,this.camera);
-      for(const draw of this.drawers) draw();
-    });
+    }finally{r.info.autoReset=reset;}
+  }
+  invalidate(){
+    if(this.offscreen)return;
+    this.dirty=true;
+    if(!this.scheduled)this.scheduled=requestAnimationFrame(now=>this.draw(now));
+  }
+  draw(now){
+    this.scheduled=0;
+    const wind=this.mode==='overview'&&!this.motion.matches&&!document.hidden&&!document.querySelector('dialog[open]');
+    // Only the GPU time uniform changes at rest. Do not refresh the HUD,
+    // rebuild the garden or redraw the sun map for every blade of grass.
+    if(this.dirty||wind&&now-(this.lastFrame||0)>=39){
+      const repaint=this.dirty;
+      this.dirty=false;this.lastFrame=now;
+      if(wind)this.surfaces.time(now*.001);
+      this.renderScene();
+      if(repaint)for(const draw of this.drawers)draw();
+    }
+    if(wind&&!this.scheduled)this.scheduled=requestAnimationFrame(t=>this.draw(t));
   }
 }

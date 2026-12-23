@@ -9,6 +9,7 @@ import {paintMarks} from './annotations.js';
 export class DesignView extends GardenView {
   constructor(source,canvas) {
     super(canvas,source);
+    this.lamps=source.lamps;
   }
   display(doc,people,iso,minutes,zoning=false) {
     const changed=this.doc!==doc||this.zoning!==zoning;
@@ -33,10 +34,9 @@ export class DesignView extends GardenView {
     }
     const previous=renderer.getRenderTarget(),dirty=renderer.shadowMap.needsUpdate;
     try {
-      renderer.shadowMap.needsUpdate=this.shadowDirty&&this.light.visible;
+      renderer.shadowMap.needsUpdate=false;
       renderer.setRenderTarget(this.target);
-      renderer.render(this.scene,this.camera);
-      if(this.light.visible)this.shadowDirty=false;
+      this.renderScene();
       renderer.readRenderTargetPixels(this.target,0,0,w,h,this.pixels);
     } finally {
       renderer.setRenderTarget(previous);
@@ -55,6 +55,7 @@ export class DesignView extends GardenView {
   dispose(){
     this.target?.dispose();
     this.light.shadow.dispose();
+    this.pass?.dispose();this.fields.dispose();this.surfaces.dispose();
     for(const group of [this.garden,this.people,this.masses,this.ink])clearGroup(group);
     // Only the instance buffers are owned by this copy of the roof.
     this.roof.traverse(n=>{if(n.isInstancedMesh)n.dispose();});

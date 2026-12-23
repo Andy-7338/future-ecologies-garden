@@ -4,6 +4,7 @@ import {Batch,canvasOf,texture,rng,tone,pick,floorPlane} from './geometry.js';
 import {specimen,borderPlanting} from './foliage.js';
 import {plantPosition} from './plants.js';
 import {isCover,pieceSpec} from './pieces.js';
+import {solarStake} from './equipment.js';
 import {foundation} from './surfaces.js';
 import {buildPiece} from './furniture.js';
 
@@ -76,6 +77,7 @@ export function contactMap(parent,objects) {
   const cv=canvasOf(1440,1200),c=cv.getContext('2d');
   c.scale(80,80);c.fillStyle='#322e22';
   for(const o of objects) {
+    if(o.kind==='ramp')continue;
     const {w,h}=footprint(o);
     c.save();c.translate(o.x/2+w/4,o.z/2+h/4);c.rotate(o.turn*Math.PI/2);
     for(const [blur,alpha] of [[18,.28],[7,.41]]) {
@@ -104,11 +106,15 @@ function boxPlanter(B,F,o) {
   B.box(x,H/2-.022,z,W,H-.133,D,color);
   frame(B,x,H-.066,z,W,D,.045,.073,color);
   frame(B,x,H-.022,z,W+.011,D+.011,.044,.077,'#dcdaca');
-  B.box(x,H-.079,z,W-.137,.021,D-.137,SOIL);
+  B.shape('soil',x,H-.079,z,W-.137,.021,D-.137,SOIL);
   for(let k=0;k<32*w/2;k++) {
     const s=.008+random()*.018;
     B.ball(x+(W-.19)*(random()-.5),H-.068,z+(D-.19)*(random()-.5),s,s*.73,s*1.3,
       pick(random,['#9a805e','#372a20','#765a44']));
+  }
+  for(const p of o.stakes||[]){
+    const [X,Z]=plantPosition(o,p);
+    solarStake(B,X,H-.065,Z);
   }
   for(const [i,p] of o.plants.entries()) {
     const [X,Z]=plantPosition(o,p);

@@ -1,5 +1,7 @@
 import {W,H,STEP,index,point,inside,clamp,footprint,ZONES,objectName,squareMetres} from './site.js';
 import {pickMark,findMark,markPreview,targetPoint} from './annotations.js';
+import {snapRamp} from './ramp.js';
+import {stakeTarget,pickStake} from './stakes.js';
 import {FIGURES,snapped} from './marks.js';
 import {paintBlocked,placeSet} from './model.js';
 import {objectLocked} from './access.js';
@@ -21,6 +23,7 @@ function brushPreview(app,cells) {
 }
 function atCell(app,i) {
   const items=app.items(),[x,z]=point(i);
+  if(items[0].kind==='ramp')return [snapRamp(x,z)];
   const w=Math.max(...items.map(o=>o.x+footprint(o).w));
   const h=Math.max(...items.map(o=>o.z+footprint(o).h));
   const dx=clamp(x-Math.floor(w/2),0,W-w),dz=clamp(z-Math.floor(h/2),0,H-h);
@@ -28,6 +31,7 @@ function atCell(app,i) {
 }
 function relocate(app,i) {
   const objects=app.selected,[x,z]=point(i);
+  if(objects.length===1&&objects[0].kind==='ramp')return {type:app.ui.placing,dx:x-objects[0].x-1,dz:z-objects[0].z-1};
   return {type:app.ui.placing,dx:x-Math.min(...objects.map(o=>o.x)),dz:z-Math.min(...objects.map(o=>o.z))};
 }
 function describe(app,i) {
@@ -41,6 +45,7 @@ export function bindInput(app) {
   const {view:v,ui}=app, canvas=v.canvas;
   const editing=()=>ui.mode==='edit'&&!ui.generation;
   const adding=()=>['planters','furniture'].includes(ui.tool);
+  const lighting=()=>ui.tool==='furniture'&&ui.piece==='solar';
   const pointers=new Map();
   let active=null,pinch=null,rectStart=null,lastHover=null;
   function local(e) {
@@ -49,12 +54,21 @@ export function bindInput(app) {
   }
   function cell(pos) {
     const [x,z]=v.world(pos.x,pos.y,v.zoning?.038:0).map(a=>Math.floor(a/STEP));
+    // A click just on the deck side of the junction belongs to the same edge.
+    if(ui.tool==='furniture'&&ui.piece==='ramp'&&x>=-2&&x<W+2&&z>=-2&&z<H+2)
+      return index(clamp(x,0,W-1),clamp(z,0,H-1));
     return inside(x,z)?index(x,z):null;
   }
   function preview(i,pos,items) {
     ui.preview=null;ui.hoverObject=null;ui.markPreview=null;
     let text='',invalid=false;
     if(!editing()){app.tip('');app.cursor();return;}
+    if(lighting()){
+      const stake=stakeTarget(app,pos,i);
+      ui.preview={stake,error:stake.error};
+      if(!stake.error&&$('#notice.error:not([hidden])'))app.notify('');
+      app.tip(stake.error||'Place solar stake',pos.x,pos.y,!!stake.error);app.hud();app.cursor();return;
+    }
     if(ui.tool==='labels'||ui.movingMark) {
       const error=markPreview(app,ui.movingMark?ui.mark:null,targetPoint(v,pos));
       app.tip(error||'',pos.x,pos.y,true);app.hud();app.cursor();return;
@@ -70,13 +84,16 @@ export function bindInput(app) {
         }
       } else if(adding()||ui.placing) {
         const b=ui.preview=ui.placing?groupEdit(app.doc,ui.objects,relocate(app,i),true):placeSet(app.doc,atCell(app,i),true);
+        if(!b.error&&b.ghosts[0]?.kind==='ramp'&&$('#notice.error:not([hidden])'))app.notify('');
         text=b.error || (ui.placing?'Choose this position':objectName(b.ghosts[0]));
         invalid=!!b.error;
       }
     } else if(drawing||adding()||ui.placing) {text='Outside the garden slab';invalid=true;}
     if((ui.tool==='select'||ui.tool==='zones'&&!drawing)&&!ui.placing&&pos) {
       const mark=pickMark(v,ui,pos),o=v.pickObject(pos.x,pos.y);
-      if(mark){
+      const lamp=!v.zoning&&pickStake(v,pos);
+      if(lamp){ui.hoverObject=lamp.bed.id;text='Solar stake · Select to move or remove';}
+      else if(mark){
         ui.hoverObject='mark';text=mark.type==='person'?FIGURES[mark.id].name+' · Drag to move':'Drag to move label';
       } else if(o) {
         ui.hoverObject=o.id;
@@ -93,8 +110,14 @@ export function bindInput(app) {
     if(v.zoning)app.selectZone(p);
     else app.select(o,o?null:p,shift);
   }
-  function activate(i,shift=false) {
-    if(i==null||!editing())return;
+  function activate(i,shift=false,pos=null) {
+    if(!editing())return;
+    if(lighting()){
+      const {error,dest}=stakeTarget(app,pos,i);
+      if(error)app.notify(error,true);else app.applyStake(ui.stakeFrom,dest,shift);
+      return;
+    }
+    if(i==null)return;
     if(ui.tool==='labels'||ui.movingMark) {
       const [x,z]=point(i).map(n=>n*.5+.25);
       if(ui.movingMark)app.changeMark(ui.mark,{x,z});else app.newLabel({x,z});
@@ -125,6 +148,9 @@ export function bindInput(app) {
       preview(ui.keyCell,{x:u,y:vv});
     } else if(lastHover&&canvas.matches(':hover'))preview(cell(lastHover),lastHover);
   };
+  // Pointer events already handle taps, drags and pinches. A synthetic click
+  // after pointerup can otherwise hit a button in a newly opened sheet.
+  canvas.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
   canvas.addEventListener('contextmenu',e=>e.preventDefault());
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();
@@ -142,10 +168,12 @@ export function bindInput(app) {
       resetPointer();pinch=pinchState();app.hud();return;
     }
     const at=cell(p),hit=editing()?v.pickObject(p.x,p.y,e.altKey):null;
-    const mark=editing()&&!e.altKey&&!e.shiftKey?pickMark(v,ui,p):null;
+    const stake=editing()&&ui.tool==='select'&&!ui.placing&&!e.shiftKey&&!e.altKey&&pickStake(v,p);
+    const mark=editing()&&!adding()&&!e.altKey&&!e.shiftKey?pickMark(v,ui,p):null;
     let intent='pan';
     if(editing()&&!(ui.space||e.button!==0)) {
       if(ui.movingMark)intent='mark-place';
+      else if(stake)intent='stake';
       else if(mark)intent='mark-drag';
       else if(ui.tool==='labels')intent='mark-place';
       else if(ui.placing)intent='placing';
@@ -153,7 +181,7 @@ export function bindInput(app) {
       else if(adding())intent='add';
       else if(ui.tool==='select' && hit)intent='drag';
     }
-    active={id:e.pointerId,start:p,last:p,at,lastAt:at,hit,intent,moved:false,shift:e.shiftKey,trace:new Set()};
+    active={id:e.pointerId,start:p,last:p,at,lastAt:at,hit,stake,intent,moved:false,shift:e.shiftKey,trace:new Set()};
     if(intent==='mark-drag') {
       active.mark=mark;active.base=findMark(v,mark);active.world=v.world(p.x,p.y);
     }
@@ -214,7 +242,13 @@ export function bindInput(app) {
     const t=active,p=local(e),i=cell(p);
     resetPointer();app.hud();
     if(e.type==='pointercancel')return;
-    if(t.intent==='mark-drag') {
+    if(t.intent==='stake'){
+      app.select(t.stake.bed);
+      const list=$('.stake-list');
+      if(list){list.open=true;list.scrollIntoView({block:'nearest'});}
+      const target=$('[data-action="stake-move:'+t.stake.at+'"]');
+      target?.focus({preventScroll:true});
+    } else if(t.intent==='mark-drag') {
       if(!t.moved)app.selectMark(t.mark);
       else app.changeMark(t.mark,movedPoint(t,p));
     } else if(t.intent==='mark-place') {
@@ -235,7 +269,7 @@ export function bindInput(app) {
     } else if(t.intent==='paint') {
       if(i!=null && ui.brush==='rect')t.trace=new Set(getCells(app,t.at,i));
       app.applyPaint([...t.trace]);
-    } else if(i!=null)activate(i,t.shift);
+    } else if(i!=null||lighting())activate(i,t.shift,p);
     else app.notify('Choose a position on the garden slab.',true);
   }
   canvas.addEventListener('pointerup',release);

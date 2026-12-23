@@ -66,12 +66,12 @@ function shaded(geom,low=.8) {
 // branch sprays supply the finer silhouettes between the larger leaves.
 function leafGeometry() {
   const points=[],tri=[],colors=[],uv=[];
-  const profile=[.05,.72,1,.97,.72,.44,.01];
+  const profile=[.05,.68,.94,1,.88,.69,.45,.21,.01];
   for(let s=0;s<profile.length;s++) {
-    const z=s/6;
+    const z=s/(profile.length-1);
     for(let i=-1;i<=1;i++) {
       const x=i*.5*profile[s];
-      const y=Math.sin(z*Math.PI)*.17+Math.abs(x)*.17-.10*z*z;
+      const y=Math.sin(z*Math.PI)*.15+Math.abs(x)*.18-.13*z*z+Math.sin(z*7.4)*x*.095;
       points.push(x,y,z);
       const v=.57+.43*z+(i===0?.12:0);
       colors.push(v,v,v); uv.push((i+1)/2,z);
@@ -136,6 +136,20 @@ function cropLeaf(mustard) {
   }
   return {geo,map:texture(cv)};
 }
+// A branching spray has a fold and changing curvature from root to tip.
+// Four spans are enough to bend it in a gust without a dense vertex grid.
+function sprayGeometry(kind) {
+  const geo=shaded(new T.PlaneGeometry(1,1,2,4),.6);
+  const position=geo.getAttribute('position');
+  for(let i=0;i<position.count;i++){
+    const u=position.getX(i),v=position.getY(i)+.5;
+    const curve=Math.sin(v*Math.PI);
+    const bend=kind==='grass'?.19:kind==='reed'?.132:kind==='spike'?.036:.095;
+    position.setXYZ(i,u+.044*curve*v,bend*(curve-.79*v*v)+(.16+.075*Math.sin(v*9))*Math.abs(u)*v,v);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
 function sprayTexture(kind) {
   const cv=canvasOf(256,384), ctx=cv.getContext('2d'), random=rng(495);
   if(kind==='grass') {
@@ -162,6 +176,16 @@ function sprayTexture(kind) {
     ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.moveTo(0,0);
     ctx.lineTo(-2,-length*.48);ctx.lineTo(0,-length*.93);
     ctx.bezierCurveTo(width*.75,-length*.64,width*.91,-length*.22,0,0);ctx.fill();
+    ctx.strokeStyle='#fffee869';ctx.lineWidth=1.15;
+    ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(0,-length*.94);ctx.stroke();
+    if(width>18){
+      ctx.strokeStyle='#f9ffe74b';ctx.lineWidth=.9;
+      for(let j=1;j<=4;j++)for(const side of [-1,1]){
+        const t=j/6,u=side*width*(.43+.16*Math.sin(t*5));
+        ctx.beginPath();ctx.moveTo(0,-t*length);
+        ctx.quadraticCurveTo(u*.6,-(t+.055)*length,u,-(t+.17)*length);ctx.stroke();
+      }
+    }
     ctx.restore();
   }
   if(kind==='spike') {
@@ -195,27 +219,43 @@ const library=new Map();
 function family(type) {
   if(library.has(type))return library.get(type);
   let geo,options={vertexColors:true};
-  if(type==='box') geo=shaded(new T.BoxGeometry(),.74);
+  if(type==='box'||type==='strip'||type==='soil') geo=shaded(new T.BoxGeometry(),.74);
   else if(type==='stem') geo=shaded(new T.CylinderGeometry(.375,.5,1,7));
   else if(type==='pole') geo=shaded(new T.CylinderGeometry(.5,.5,1,8));
   else if(type==='rock')geo=fieldstone();
-  else if(type==='soft')geo=shaded(new T.SphereGeometry(.5,18,14),.84);
-  else if(type==='drum')geo=shaded(new T.CylinderGeometry(.5,.5,1,24),.83);
+  else if(type==='soft'||type==='fruit')geo=shaded(new T.SphereGeometry(.5,18,14),.84);
+  else if(type==='drum'||type==='lamp')geo=shaded(new T.CylinderGeometry(.5,.5,1,24),.83);
   else if(type==='ball') geo=shaded(new T.IcosahedronGeometry(.5,1),.68);
   else if(type==='lettuce'||type==='bok') {
     const blade=cropLeaf(type==='bok');
     geo=blade.geo;options={...options,map:blade.map,side:T.DoubleSide};
   }
-  else if(type==='leaf') {
+  else if(type==='petal'){
     geo=leafGeometry();
-    options.side=T.DoubleSide;
+    const p=geo.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const t=p.getZ(i),x=p.getX(i);
+      p.setXYZ(i,x*(.5+t),p.getY(i)*.47+t*t*.26,t-.19*x*x);
+    }
+    geo.computeVertexNormals();options.side=T.DoubleSide;
+  }else if(type==='leaf') {
+    geo=leafGeometry();
+    const cv=canvasOf(96,160),s=cv.getContext('2d');
+    const g=s.createLinearGradient(0,0,96,0);
+    for(const [k,c] of [[0,'#e1e4ce'],[.47,'#ffffff'],[.50,'#fffed8'],[.52,'#d1d6c1'],[1,'#fafbf6']])
+      g.addColorStop(k,c);
+    s.fillStyle=g;s.fillRect(0,0,96,160);s.strokeStyle='#ffffff93';
+    for(let i=0;i<9;i++)for(const a of [-1,1]){
+      s.beginPath();s.moveTo(48,157-16*i);s.quadraticCurveTo(48+a*31,147-16*i,48+a*49,131-16*i);s.stroke();
+    }
+    options={...options,map:texture(cv),side:T.DoubleSide};
   } else {
-    geo=shaded(new T.PlaneGeometry(1,1),.63);
-    geo.translate(0,.5,0);geo.rotateX(Math.PI/2);
+    geo=sprayGeometry(type);
     options={...options,map:sprayTexture(type),alphaTest:.33,side:T.DoubleSide};
   }
   geo.userData.shared=true;
-  const mat=new T.MeshLambertMaterial(options);
+  const mat=['lamp','strip'].includes(type)?
+    new T.MeshStandardMaterial({...options,emissive:'#ffbc65',emissiveIntensity:0}):new T.MeshLambertMaterial(options);
   mat.userData.shared=true;
   if(mat.map)mat.map.userData.shared=true;
   library.set(type,{geo,mat});

@@ -67,6 +67,14 @@ export function planterPanel(doc,ui,view,o) {
   if(!fresh)html+='<div class="spread"><span>'+bedContents(bed)+'</span><span class="sun-estimate" title="Estimated direct sun on '+dayText(view.iso)+'">'+
     icon('sun',15)+exposure.hours+' h · '+dayText(view.iso)+'</span></div>';
   if(locked)return html+'<p class="hint">Unlock this planter or its zone to change the planting.</p>'+plantingKeys(bed).map(activePlant).join('')+'</div>';
+  if(!fresh){
+    const stakes=bed.stakes||[];
+    html+='<details class="stake-list" data-detail="stakes"'+(stakes.length?' open':'')+'><summary>Solar stakes'+(stakes.length?' · '+stakes.length:'')+'</summary>'+
+      stakes.map((p,i)=>'<div class="spread"><span>Light '+(i+1)+'</span><div class="row">'+
+        button('stake-move:'+i,'Move','move','compact outline','aria-label="Move solar stake '+(i+1)+'"')+
+        square('stake-delete:'+i,'Remove solar stake '+(i+1),'trash')+'</div></div>').join('')+
+      button('stake-add','Add solar stake','plus','compact outline block')+'</details>';
+  }
   if(fresh&&ui.sheet)html+=segment('module',Object.entries(MODULES).map(([k,v])=>[k,v.name]),bed.kind,'Planter size')+
     '<p class="hint">Pick a plant, then tap the slab. Close this panel to keep the current choice.</p>';
   else if(fresh)html+='<p class="hint">Choose a plant or leave the bed empty. Click the slab to place the planter.</p>';
@@ -94,6 +102,12 @@ function pieceOptions(o,fresh=false,locked=false) {
       button('resize',fresh?'Use size':'Apply size','check','primary')+'</div>'+
       '<p class="small">Width and depth turn with the structure. Use 0.5 m steps. '+(fresh?'Set the size before placing.':'The top-left corner stays fixed in plan.')+'</p></div>';
   }
+  if(o.kind==='solar')return '<p class="hint">Click inside a planter to insert a light. Its small solar panel sits above the soil. Check for shade from tall plants.</p>';
+  if(o.kind==='ramp')return '<p class="hint">'+(fresh?'Choose a green mark along the edge of the slab. The ramp turns automatically.':'Drag to another edge to turn the ramp.')+' The outlines show the level landings.</p>'+
+    terms([['Rise and run','10 cm over 1.50 m'],['Slope','1:15 · 6.7%'],['Clear width','1.36 m'],['Level landings','1.60 m each']])+
+    '<details data-detail="ramp"><summary>US accessibility guidance</summary><p class="small">A 10 cm rise needs a horizontal run of at least 1.20 m at the US maximum slope of 1:12. Cross slope is limited to 1:48. Allow at least 915 mm clear width and 1,525 mm of level space at each end. Allow 1,525 mm square to turn.</p>'+
+    '<p class="small">The model uses a straight run, no cross slope and 110 mm side curbs. Have facilities verify the actual rise, approach, slip resistance, drainage, fixings and local rules before installation.</p>'+
+    '<a href="https://www.access-board.gov/ada/guides/chapter-4-ramps-and-curb-ramps/" target="_blank" rel="noopener noreferrer">US Access Board · Section 405</a></details>';
   if(o.kind==='tiers')return '<p class="hint">Three 45 cm levels. Each module adds 1 m to the row. Keep 1 m open in front.</p>'+
     (fresh||locked?'':'<div class="row">'+button('join:left','Add left','plus','outline')+button('join:right','Add right','plus','outline')+'</div>');
   if(o.kind==='rock')return '<p class="hint">A 1 × 1 m stone basin with a short cascade. Allow for the weight of the rock and water.</p>';
@@ -108,20 +122,21 @@ export function furniturePanel(ui) {
   // Show its dimensions just below the pair of shade thumbnails.
   const cards=pieces.filter(key=>EQUIPMENT[key].section===ui.category).map(key=>button('piece:'+key,
     thumb(key)+'<span>'+EQUIPMENT[key].name+'</span><small>'+dimensions(key===k?draft:key,key===k?ui.turn:0)+'</small>','','tile',press(k===key)));
-  const inline=v.overhead&&ui.sizeOpen;
-  if(inline)cards.splice(2,0,pieceOptions(draft,true));
+  const inline=v.overhead&&ui.sizeOpen||k==='ramp'||k==='solar';
+  if(inline)cards.splice(v.overhead?2:4,0,'<div class="piece-info stack">'+pieceOptions(draft,true)+'</div>');
   return header('Furniture & equipment')+'<div class="stack">'+
     segment('category',['Seating','Tables','Equipment'].map(k=>[k,k]),ui.category,'Furniture type')+
     '<div class="tiles pieces">'+cards.join('')+'</div>'+
     (inline?'':pieceOptions(draft,true))+(v.group?toggle('integrated','Add planters on two sides',ui.integrated):'')+
-    '<div class="stack tight rule"><div class="spread"><strong>'+v.name+'</strong><span class="numeric">'+
+    (k==='ramp'||k==='solar'?'':'<div class="stack tight rule"><div class="spread"><strong>'+v.name+'</strong><span class="numeric">'+
       (combined?width*.5+' × '+depth*.5+' m':dimensions(draft))+'</span></div><p class="hint">Click the slab to place '+
       (combined?'the group. You can edit each planter separately.':v.overhead?'the shade structure. Leave all four posts clear.':
-       v.apron?'the unit. The shaded strip marks its working space.':'the piece. Press R to rotate.')+'</p></div></div>';
+       v.apron?'the unit. The shaded strip marks its working space.':'the piece. Press R to rotate.')+'</p></div>')+'</div>';
 }
 export function furnitureTools(ui) {
   return showDetails('Catalogue')+'<span class="inline-label desktop-only">'+EQUIPMENT[ui.piece].name+'</span>'+
-    button('rotate','Rotate','right','outline')+button('cancel','Done','check','primary');
+    (ui.piece==='solar'?'<span class="hint">'+(ui.stakeFrom?'Move to a bed':'Choose a bed')+'</span>':
+      ui.piece==='ramp'?'<span class="hint">Choose an edge</span>':button('rotate','Rotate','right','outline'))+button('cancel','Done','check','primary');
 }
 export function selectedPanel(doc,ui,view,objects) {
   if(ui.patch)return zonePanel(doc,ui);
@@ -132,7 +147,7 @@ export function selectedPanel(doc,ui,view,objects) {
   if(isBed(o))return planterPanel(doc,ui,view,o);
   const v=pieceSpec(o);
   return header(v.name)+'<div class="stack"><div class="piece-hero">'+thumb(o.kind)+'</div>'+
-    terms([['Footprint',dimensions(o)],['Height',v.height+' m'],...(v.seats?[['Seats',v.seats]]:[])])+
+    (o.kind==='ramp'?'':terms([['Footprint',dimensions(o)],['Height',v.height+' m'],...(v.seats?[['Seats',v.seats]]:[])]))+
     pieceOptions(o,false,objectLocked(doc,o))+
     '<p class="hint">'+(objectLocked(doc,o)?'Unlock the object and its zone to edit.':isCover(o)?'Objects can sit under the roof between its posts.':
       v.apron?'Keep the working strip in front of this unit clear.':'Drag to move. Shift-click to select more pieces.')+'</p>'+
@@ -145,7 +160,7 @@ export function selectTools(doc,ui,objects) {
   const locked=objects.some(o=>objectLocked(doc,o)),unlock=objects.every(o=>o.locked);
   return showDetails(objects.length===1&&isBed(objects[0])?'Plants':'Details')+
     [['move','Move','move'],['rotate','Rotate','right'],['copy','Duplicate','copy'],['lock',unlock?'Unlock':'Lock',unlock?'unlock':'lock'],
-      ['remove','Delete','trash']].map(([a,label,img])=>button(a,'<span>'+label+'</span>',img,a==='remove'?'danger object-tool':'object-tool',
+      ['remove','Delete','trash']].filter(([a])=>a!=='rotate'||!objects.some(o=>o.kind==='ramp')).map(([a,label,img])=>button(a,'<span>'+label+'</span>',img,a==='remove'?'danger object-tool':'object-tool',
         'aria-label="'+label+'" title="'+label+'" '+(locked&&!['lock','copy'].includes(a)?'disabled':''))).join('')+
     square('cancel','Deselect','close');
 }
@@ -161,7 +176,11 @@ export function sunPanel(view,ui) {
   const presets='<div class="stack tight rule"><h3>Seasonal presets</h3>'+
     STUDY_DAYS.map(day=>'<div class="preset"><span>'+dayText(year+'-'+day)+'</span>'+
       [540,900].map(m=>button('preset:'+day+':'+m,clockText(m),'','',press(view.iso.endsWith(day)&&view.minutes===m))).join('')+'</div>').join('')+'</div>'+
-    '<div class="small" id="altitude"></div><details data-detail="site"><summary>Site assumptions</summary><div class="stack tight">'+
+    '<div class="small" id="altitude"></div>'+
+    '<div class="spread"><label class="check"><input type="checkbox" id="evening" '+(ui.lamps?'checked ':'')+(ui.existing?'disabled':'')+'>Evening lights</label>'+
+    button('dusk','Dusk','moon','outline compact','title="Jump to dusk on this date"')+'</div>'+
+    '<p class="hint">Solar stakes and built-in lighting fade in at dusk. Solar charge and light levels aren’t measured.</p>'+
+    '<details data-detail="site"><summary>Site assumptions</summary><div class="stack tight">'+
     '<p class="hint">Approximate shadows. North and building heights are estimates relative to the slab.</p>'+
     number('north','North clockwise from plan up (°)',view.doc.site.north,-180,180,.1)+
     '<div class="pair">'+number('east','East (m)',view.doc.site.east,0,100,.1)+number('west','West (m)',view.doc.site.west,0,100,.1)+'</div>'+

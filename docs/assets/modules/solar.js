@@ -49,3 +49,14 @@ export function existingShadows(site,sun) {
     polygon.map(([x,z])=>[x-sun.x*height/sun.y,z-sun.z*height/sun.y])
   )));
 }
+
+// Pick the first Shanghai evening minute with the sun 5° below the
+// horizon. This keeps Dusk useful in both June and December.
+export function duskMinute(iso){
+  let a=720,b=1439;
+  while(b-a>1){
+    const t=Math.floor((a+b)/2);
+    if(sunPosition(iso,t,0).elevation>-5)a=t;else b=t;
+  }
+  return b;
+}

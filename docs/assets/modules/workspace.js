@@ -41,7 +41,7 @@ export class Workspace {
     const design=location.hash==='#blank'?blank():location.hash==='#study'?study():preset&&generate(blank(),{seed:Number(preset[1])}).options[Number(preset[2])]?.doc;
     this.history=new History(design||example());
     const edit=['#blank','#remix'].includes(location.hash);
-    this.ui={mode:edit?'edit':'overview',sun:false,existing:false,people:true,grid:false,playing:false,
+    this.ui={mode:edit?'edit':'overview',sun:false,existing:false,people:true,lamps:true,grid:false,playing:false,
       tool:'select',showLabels:true,labelText:'',mark:null,markPreview:null,movingMark:false,objects:[],patch:null,placing:null,kind:'planting',brush:'rect',size:2,extend:false,
       turn:0,module:'L',scheme:'',plant:'',byHand:false,plantType:'all',query:'',at:-1,piece:'bench',sizeOpen:false,sizes:{},category:'Seating',integrated:false,
       generation:null,preview:null,panel:true,sheet:false};
@@ -53,6 +53,7 @@ export class Workspace {
     const resize=()=>{
       if(compact()!==this.wasCompact)this.render();
       this.view.resize();this.layout();
+      if(this.path?.walking)this.path.update();
     };
     new ResizeObserver(resize).observe($('#stage'));
     window.addEventListener('resize',resize);
@@ -82,7 +83,9 @@ export class Workspace {
     v.preview(this.ui.generation?null:this.ui.preview?.ghosts);
     v.previewPerson(this.ui.markPreview);
     paintHUD($('#hud'),v,this.ui);
+    if(this.path?.walking){this.path.paint($('#hud'));return;}
     paintMarks($('#hud'),v,this.ui);
+    if(this.path?.active)this.path.paint($('#hud'));
     $('#zoom').textContent=Math.round(100*v.zoom)+'%';
     $('#stage').classList.toggle('zoomed',v.zoom>1.16||v.focusPlot||Math.abs(v.panX)+Math.abs(v.panY)>1.5);
     const north=this.doc.site.north*DEG;
@@ -105,7 +108,7 @@ export class Workspace {
     const dock=$('#dock').offsetHeight;
     const panel=!$('#inspector').hidden&&!mobile;
     const rail=width<=620||short;
-    const bottom=this.ui.compactSun?114:dock+(rail?20:mobile?27:40);
+    const bottom=this.ui.compactSun?114:dock+(rail?20:mobile?27:this.ui.mode==='overview'?66:40);
     const right=rail?12:mobile?62:94;
     const top=short?width<481?84:38:width<=520?110:rail?56:mobile?46:32;
     const left=panel?$('#inspector').offsetWidth+36:rail?12:mobile?22:64;
@@ -126,7 +129,9 @@ export class Workspace {
     const selected=this.selected;
     if(v.doc!==show)v.setDocument(show);
     if(this.lastDoc!==doc){this.spatial=spatialMap(doc);this.lastDoc=doc;}
+    v.lamps=u.lamps;
     v.show(u.mode,!edit&&u.existing,u.people,edit&&u.tool==='zones'&&!g);
+    this.path?.sync();
     document.body.dataset.mode=u.mode;
     const name=this.designs.name;
     $('#document-name').title=$('#document-name').textContent=g?'Design preview':name;
@@ -197,13 +202,14 @@ export class Workspace {
   updateTime() {
     const v=this.view,stamp=clockText(v.minutes);
     $('#solar-stamp').textContent=dayText(v.iso)+' · '+stamp;
+    $('#stage').classList.toggle('dusk',!v.zoning&&v.sky.light<.72);
     const mark=$('#sun-icon');
     if(mark.classList.contains('night')===v.sun.daylight){
       mark.classList.toggle('night',!v.sun.daylight);mark.innerHTML=icon(v.sun.daylight?'sun':'moon');
     }
     if(!$('#minutes'))return;
     if(document.activeElement!==$('#clock'))$('#clock').value=stamp;
-    $('#minutes').value=v.minutes;$('#minutes').setAttribute('aria-valuetext',stamp+' Shanghai');
+    $('#minutes').value=Math.floor(v.minutes);$('#minutes').setAttribute('aria-valuetext',stamp+' Shanghai');
     $('#date').value=v.iso;
     $('#altitude').textContent=v.sun.daylight?'Elevation '+v.sun.elevation.toFixed(1)+'° · Azimuth '+Math.round(v.sun.azimuth)+'°':'Sun below the horizon';
     for(const b of all('.preset button')) {
@@ -221,7 +227,7 @@ export class Workspace {
   }
   cursor() {
     const u=this.ui;
-    this.view.canvas.style.cursor=u.panning?'grabbing':u.mode!=='edit'||u.generation||u.space?'grab':
+    this.view.canvas.style.cursor=this.path?.active?(this.path.walking?'grab':'crosshair'):u.panning?'grabbing':u.mode!=='edit'||u.generation||u.space?'grab':
       u.placing||u.movingMark||['planters','furniture','labels'].includes(u.tool)||u.tool==='zones'&&u.brush!=='pick'?'crosshair':
       u.hoverObject||u.tool==='zones'?'pointer':'grab';
   }

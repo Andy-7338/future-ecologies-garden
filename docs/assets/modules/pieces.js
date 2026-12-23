@@ -17,6 +17,8 @@ export const EQUIPMENT={
   longWork:item('Workbench','Tables',1.8,.9,.7),
   canopy:item('Shade canopy','Equipment',4,3,2.85,{overhead:true}),
   pergola:item('Timber pergola','Equipment',6,4.5,3.14,{overhead:true}),
+  solar:item('Solar stake','Equipment',.12,.12,.58,{inBed:true}),
+  ramp:item('Wheelchair ramp','Equipment',1.5,1.5,.1),
   compost:item('Compost bays','Equipment',3,1,1,{apron:true}),
   tumbler:item('Compost tumbler','Equipment',1.2,.9,1.14,{apron:true}),
   rock:item('Rock water feature','Equipment',1,1,.62),
@@ -52,6 +54,8 @@ export function equipment(kind,x=0,z=0,turn=0) {
 }
 export function dimension(n){return Number(n.toFixed(2)).toString();}
 export function dimensions(item,turn=item.turn||0) {
+  if((item.kind||item)==='solar')return '58 cm · in a bed';
+  if((item.kind||item)==='ramp')return '1.50 m · 1:15';
   const {width,depth}=typeof item==='string'?EQUIPMENT[item]:pieceSpec(item);
   return (turn%2?[depth,width]:[width,depth]).map(dimension).join(' × ')+' m';
 }

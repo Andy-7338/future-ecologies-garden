@@ -41,6 +41,7 @@ export async function makePreview(canvas){
       this.camera.position.set(x+s*run*92,y+rise*92,z+c*run*92);
       this.camera.up.set(-s*rise,run,-c*rise);
       this.camera.lookAt(x,y,z);
+      this.surfaces.time(performance.now()*.001);
       this.renderer.render(this.scene,this.camera);
     }
   }

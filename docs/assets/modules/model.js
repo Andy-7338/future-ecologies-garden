@@ -1,6 +1,7 @@
 import {initialPeople} from './marks.js';
 import {W,H,N,BASE_SITE,ZONES,cellsOf,clamp,neighbours,point,index,occupied,footprint} from './site.js';
 import {groups} from './pieces.js';
+import {isRamp,snapRamp} from './ramp.js';
 import {spatialMap,obstructs,placement,objectLocked} from './access.js';
 
 export function blank(site=BASE_SITE) {
@@ -153,11 +154,16 @@ export function groupEdit(doc,ids,op,preview=false) {
   }
   const base={...doc,objects:op.type==='copy'?[...doc.objects]:doc.objects.filter(o=>!ids.includes(o.id))};
   if(op.type==='remove')return {next:base,ids:[]};
+  if(op.type==='rotate'&&members.some(isRamp))return {error:'Move the ramp to another edge to turn it.'};
   const x0=Math.min(...members.map(o=>o.x)),z0=Math.min(...members.map(o=>o.z));
   const z1=Math.max(...members.map(o=>o.z+footprint(o).h));
   const assemblies=new Map();
   const ghosts=members.map(o=>{
     const item={...o,manual:true};
+    if(isRamp(o)&&members.length===1){
+      const anchored=snapRamp(o.x+op.dx+1,o.z+op.dz+1);
+      return {...item,...anchored,id:op.type==='copy'?base.next++:o.id};
+    }
     if(op.type==='rotate')return {...item,turn:(o.turn+1)%4,x:x0+z1-o.z-footprint(o).h,z:z0+o.x-x0};
     if(op.type==='copy') {
       if(o.assembly) {

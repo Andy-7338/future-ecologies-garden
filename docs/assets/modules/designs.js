@@ -251,13 +251,13 @@ export class Designs {
     catch(error){this.fileError(error);return;}
     const apply=()=>{
       const a=this.app,{doc,view}=structuredClone(data);
-      a.abortPointer();a.stop();a.exitPlan();a.clearSelection();
+      a.path.exit(false);a.abortPointer();a.stop();a.exitPlan();a.clearSelection();
       a.priorSelection=null;a.context=null;
       a.history=new History(doc);
       this.branches.set(doc,{name:doc.name,clean:doc,id:record?.id,revision:record?.revision});
-      const {people,showLabels,grid,iso,minutes,...camera}=view;
+      const {people,showLabels,grid,iso,minutes,lamps=true,...camera}=view;
       Object.assign(a.ui,{tool:'select',sun:false,existing:false,panel:true,sheet:false,turn:0,
-        keyCell:null,preview:null,people,showLabels,grid});
+        keyCell:null,preview:null,people,showLabels,grid,lamps});
       Object.assign(a.view,camera);
       a.view.setDocument(doc);a.view.setSun(iso,minutes);
       $('#dialog').close();a.render();

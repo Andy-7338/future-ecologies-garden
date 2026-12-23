@@ -5,11 +5,12 @@ import {PLANTS} from './catalogue.js';
 // root has its own stable seed so the plant keeps its silhouette when moved.
 const angle=2.399963;
 function polar(x,y,z,a,r) {return [x+Math.sin(a)*r,y,z+Math.cos(a)*r];}
-function bloom(B,at,size,hue,seed,petals=5) {
+export function bloom(B,at,size,hue,seed,petals=5) {
   const [x,y,z]=at;
   for(let i=0;i<petals;i++) {
     const a=seed+TAU*i/petals;
-    B.shape('ball',...polar(x,y,z,a,size*.31),size*.46,size*.27,size*.59,tone(hue,i%2?1.18:.93),a,-.27);
+    B.foliage('petal',...polar(x,y,z,a,size*.039),size*(petals>6?.31:.43),size*.53,
+      a,.09+Math.sin(a*3+seed)*.14,.11*Math.cos(a*2),tone(hue,i%2?1.16:.97));
   }
   B.ball(x,y+size*.086,z,size*.31,size*.26,size*.31,'#e5ad46');
 }
@@ -48,7 +49,9 @@ function crown(B,s,r,k,x,y,z,H,R) {
       const tip=polar(cluster[0],cluster[1]+R*.126,cluster[2],b,R*.22);
       if(k==='bitter'||k==='citron') {
         const d=R*(.12+r()*.052);
-        B.ball(tip[0],tip[1]-R*.165,tip[2],d,d*(k==='citron'?1.39:1),d,accent);
+        B.rod(cluster,tip,.008,bark);
+        B.rod(tip,[tip[0],tip[1]-R*.14,tip[2]],.005,'#719348');
+        B.shape('fruit',tip[0],tip[1]-R*.165,tip[2],d,d*(k==='citron'?1.39:1),d,accent);
         if(k==='citron')for(let m=0;m<5;m++)B.shape('ball',...polar(tip[0],tip[1]-R*.263,tip[2],m*1.257,d*.31),d*.32,d*.94,d*.31,accent,m*1.257,.16);
       } else if(k==='blueberry'||k==='beautyberry') {
         for(let m=0;m<7;m++)B.ball(...polar(tip[0],tip[1]-.012*m,tip[2],m*angle,.027),.033,.033,.033,tone(accent,.72+.69*r()));
