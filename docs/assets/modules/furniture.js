@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js';
-import {rampMesh,solarStake} from './equipment.js?v=a9a6e5c0a0a4';
-import {tiers,tumbler,rockPool} from './fixtures.js?v=a9a6e5c0a0a4';
-import {vegetationCanopy} from './trellis.js?v=a9a6e5c0a0a4';
-import {EQUIPMENT,components,pieceSpec} from './pieces.js?v=a9a6e5c0a0a4';
-import {footprint} from './site.js?v=a9a6e5c0a0a4';
-import {rng,tone} from './geometry.js?v=a9a6e5c0a0a4';
+import {rampMesh,solarStake} from './equipment.js?v=e14ebf2d0bc8';
+import {tiers,tumbler,rockPool} from './fixtures.js?v=e14ebf2d0bc8';
+import {vegetationCanopy} from './trellis.js?v=e14ebf2d0bc8';
+import {EQUIPMENT,components,pieceSpec} from './pieces.js?v=e14ebf2d0bc8';
+import {footprint} from './site.js?v=e14ebf2d0bc8';
+import {rng,tone} from './geometry.js?v=e14ebf2d0bc8';
 
 const WOOD='#dbac76',DARK='#4c5049',RIM='#52594f';
 

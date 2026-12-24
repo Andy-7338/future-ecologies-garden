@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js';
-import {GardenView} from './view.js?v=a9a6e5c0a0a4';
-import {clearGroup} from './geometry.js?v=a9a6e5c0a0a4';
-import {paintSurface} from './map.js?v=a9a6e5c0a0a4';
-import {paintMarks} from './annotations.js?v=a9a6e5c0a0a4';
+import {GardenView} from './view.js?v=e14ebf2d0bc8';
+import {clearGroup} from './geometry.js?v=e14ebf2d0bc8';
+import {paintSurface} from './map.js?v=e14ebf2d0bc8';
+import {paintMarks} from './annotations.js?v=e14ebf2d0bc8';
 
 // Use the editor's renderer and the fixed roof assets, but separate cameras,
 // lights and gardens. A comparison never touches the live editing session.

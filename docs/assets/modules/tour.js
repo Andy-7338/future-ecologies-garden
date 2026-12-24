@@ -1,4 +1,4 @@
-import {$} from './controls.js?v=a9a6e5c0a0a4';
+import {$} from './controls.js?v=e14ebf2d0bc8';
 
 const steps=[
   ['#document-switch','Start fresh','Choose “Start with a blank roof” from the garden menu to start designing your garden.'],

@@ -1,19 +1,19 @@
-import {startTour} from './tour.js?v=a9a6e5c0a0a4';
-import {Designs} from './designs.js?v=a9a6e5c0a0a4';
-import {Edits} from './edits.js?v=a9a6e5c0a0a4';
-import {findMark} from './annotations.js?v=a9a6e5c0a0a4';
-import {compact} from './workspace.js?v=a9a6e5c0a0a4';
-import {PathView} from './path-view.js?v=a9a6e5c0a0a4';
-import {bindInput} from './input.js?v=a9a6e5c0a0a4';
-import {bindPlants} from './plant-input.js?v=a9a6e5c0a0a4';
-import {showPlant,library,filterPlants} from './plant-library.js?v=a9a6e5c0a0a4';
-import {duskMinute,clockText} from './solar.js?v=a9a6e5c0a0a4';
-import {BASE_SITE} from './site.js?v=a9a6e5c0a0a4';
-import {pieces,EQUIPMENT} from './pieces.js?v=a9a6e5c0a0a4';
-import {cropsFor,PLANTS} from './plants.js?v=a9a6e5c0a0a4';
-import {DEFAULTS} from './layouts.js?v=a9a6e5c0a0a4';
-import {help,inventory} from './dialogs.js?v=a9a6e5c0a0a4';
-import {$} from './controls.js?v=a9a6e5c0a0a4';
+import {startTour} from './tour.js?v=e14ebf2d0bc8';
+import {Designs} from './designs.js?v=e14ebf2d0bc8';
+import {Edits} from './edits.js?v=e14ebf2d0bc8';
+import {findMark} from './annotations.js?v=e14ebf2d0bc8';
+import {compact} from './workspace.js?v=e14ebf2d0bc8';
+import {PathView} from './path-view.js?v=e14ebf2d0bc8';
+import {bindInput} from './input.js?v=e14ebf2d0bc8';
+import {bindPlants} from './plant-input.js?v=e14ebf2d0bc8';
+import {showPlant,library,filterPlants} from './plant-library.js?v=e14ebf2d0bc8';
+import {duskMinute,clockText} from './solar.js?v=e14ebf2d0bc8';
+import {BASE_SITE} from './site.js?v=e14ebf2d0bc8';
+import {pieces,EQUIPMENT} from './pieces.js?v=e14ebf2d0bc8';
+import {cropsFor,PLANTS} from './plants.js?v=e14ebf2d0bc8';
+import {DEFAULTS} from './layouts.js?v=e14ebf2d0bc8';
+import {help,inventory} from './dialogs.js?v=e14ebf2d0bc8';
+import {$} from './controls.js?v=e14ebf2d0bc8';
 
 class Garden extends Edits {
   constructor() {

@@ -1,11 +1,11 @@
-import {W,H,STEP,index,point,inside,clamp,footprint,ZONES,objectName,squareMetres} from './site.js?v=a9a6e5c0a0a4';
-import {pickMark,findMark,markPreview,targetPoint} from './annotations.js?v=a9a6e5c0a0a4';
-import {isRamp,snapRamp} from './ramp.js?v=a9a6e5c0a0a4';
-import {stakeTarget,pickStake} from './stakes.js?v=a9a6e5c0a0a4';
-import {FIGURES,snapped} from './marks.js?v=a9a6e5c0a0a4';
-import {objectLocked} from './access.js?v=a9a6e5c0a0a4';
-import {fillCells,stroke,groupEdit,paintBlocked,placeSet} from './model.js?v=a9a6e5c0a0a4';
-import {$} from './controls.js?v=a9a6e5c0a0a4';
+import {W,H,STEP,index,point,inside,clamp,footprint,ZONES,objectName,squareMetres} from './site.js?v=e14ebf2d0bc8';
+import {pickMark,findMark,markPreview,targetPoint} from './annotations.js?v=e14ebf2d0bc8';
+import {isRamp,snapRamp} from './ramp.js?v=e14ebf2d0bc8';
+import {stakeTarget,pickStake} from './stakes.js?v=e14ebf2d0bc8';
+import {FIGURES,snapped} from './marks.js?v=e14ebf2d0bc8';
+import {objectLocked} from './access.js?v=e14ebf2d0bc8';
+import {fillCells,stroke,groupEdit,paintBlocked,placeSet} from './model.js?v=e14ebf2d0bc8';
+import {$} from './controls.js?v=e14ebf2d0bc8';
 
 function getCells(app,start,at) {
   const ui=app.ui;

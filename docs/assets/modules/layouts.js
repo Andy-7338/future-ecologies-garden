@@ -1,12 +1,12 @@
-import {W,H,N,cellsOf,point,occupied,footprint,insidePlot,isBed,FURNISHABLE} from './site.js?v=a9a6e5c0a0a4';
-import {equipment,isCover,EQUIPMENT,pieceSpec} from './pieces.js?v=a9a6e5c0a0a4';
-import {PLANTS,makeBed,fillBed,optionsFor,cropsFor,plantingKeys} from './plants.js?v=a9a6e5c0a0a4';
-import {rng,pick} from './geometry.js?v=a9a6e5c0a0a4';
-import {arrange,classroom,surround} from './arrangements.js?v=a9a6e5c0a0a4';
-import {placeSet,editObject,splitPatches} from './model.js?v=a9a6e5c0a0a4';
-import {objectLocked,spatialMap,pathReport} from './access.js?v=a9a6e5c0a0a4';
-import {sunHours,lightCheck} from './light.js?v=a9a6e5c0a0a4';
-import {labelsForVariation,handEdited} from './example.js?v=a9a6e5c0a0a4';
+import {W,H,N,cellsOf,point,occupied,footprint,insidePlot,isBed,FURNISHABLE} from './site.js?v=e14ebf2d0bc8';
+import {equipment,isCover,EQUIPMENT,pieceSpec} from './pieces.js?v=e14ebf2d0bc8';
+import {PLANTS,makeBed,fillBed,optionsFor,cropsFor,plantingKeys} from './plants.js?v=e14ebf2d0bc8';
+import {rng,pick} from './geometry.js?v=e14ebf2d0bc8';
+import {arrange,classroom,surround} from './arrangements.js?v=e14ebf2d0bc8';
+import {placeSet,editObject,splitPatches} from './model.js?v=e14ebf2d0bc8';
+import {objectLocked,spatialMap,pathReport} from './access.js?v=e14ebf2d0bc8';
+import {sunHours,lightCheck} from './light.js?v=e14ebf2d0bc8';
+import {labelsForVariation,handEdited} from './example.js?v=e14ebf2d0bc8';
 
 export const STRATEGIES=['Teaching first','Food growing first','Social garden'];
 export const PREFERENCES=[

@@ -1,8 +1,8 @@
-import {initialPeople} from './marks.js?v=a9a6e5c0a0a4';
-import {W,H,N,BASE_SITE,ZONES,cellsOf,clamp,neighbours,point,index,occupied,footprint} from './site.js?v=a9a6e5c0a0a4';
-import {groups} from './pieces.js?v=a9a6e5c0a0a4';
-import {isRamp,snapRamp} from './ramp.js?v=a9a6e5c0a0a4';
-import {spatialMap,obstructs,placement,arrangementError,objectLocked} from './access.js?v=a9a6e5c0a0a4';
+import {initialPeople} from './marks.js?v=e14ebf2d0bc8';
+import {W,H,N,BASE_SITE,ZONES,cellsOf,clamp,neighbours,point,index,occupied,footprint} from './site.js?v=e14ebf2d0bc8';
+import {groups} from './pieces.js?v=e14ebf2d0bc8';
+import {isRamp,snapRamp} from './ramp.js?v=e14ebf2d0bc8';
+import {spatialMap,obstructs,placement,arrangementError,objectLocked} from './access.js?v=e14ebf2d0bc8';
 
 export function blank(site=BASE_SITE) {
   return {name:'Blank garden',next:1,site:{...site},grid:Array(N).fill(0),patches:{},objects:[],labels:[],people:initialPeople()};

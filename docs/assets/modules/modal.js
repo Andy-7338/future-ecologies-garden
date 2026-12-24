@@ -1,4 +1,4 @@
-import {$,button,square} from './controls.js?v=a9a6e5c0a0a4';
+import {$,button,square} from './controls.js?v=e14ebf2d0bc8';
 export function modal(title,content,footer='',wide=false) {
   const d=$('#dialog');
   const entering=!d.open;

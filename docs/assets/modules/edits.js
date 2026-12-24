@@ -1,17 +1,17 @@
-import {Workspace,compact} from './workspace.js?v=a9a6e5c0a0a4';
-import {setStake} from './stakes.js?v=a9a6e5c0a0a4';
-import {findMark} from './annotations.js?v=a9a6e5c0a0a4';
-import {writeLabel,movePerson,FIGURES,cleanLabel} from './marks.js?v=a9a6e5c0a0a4';
-import {blank,repaint,updatePatch,placeSet,groupEdit,editObject} from './model.js?v=a9a6e5c0a0a4';
-import {example} from './example.js?v=a9a6e5c0a0a4';
-import {isBed,ZONES,MODULES,footprint,objectName} from './site.js?v=a9a6e5c0a0a4';
-import {makeBed,fillBed,withPlants,optionsFor,individual,plantingName,plantingKeys} from './plants.js?v=a9a6e5c0a0a4';
-import {equipment,coverDraft,isCover,sizeError} from './pieces.js?v=a9a6e5c0a0a4';
-import {surround} from './arrangements.js?v=a9a6e5c0a0a4';
-import {decide} from './dialogs.js?v=a9a6e5c0a0a4';
-import {lightCheck} from './light.js?v=a9a6e5c0a0a4';
-import {dayText} from './solar.js?v=a9a6e5c0a0a4';
-import {generate} from './layouts.js?v=a9a6e5c0a0a4';
+import {Workspace,compact} from './workspace.js?v=e14ebf2d0bc8';
+import {setStake} from './stakes.js?v=e14ebf2d0bc8';
+import {findMark} from './annotations.js?v=e14ebf2d0bc8';
+import {writeLabel,movePerson,FIGURES,cleanLabel} from './marks.js?v=e14ebf2d0bc8';
+import {blank,repaint,updatePatch,placeSet,groupEdit,editObject} from './model.js?v=e14ebf2d0bc8';
+import {example} from './example.js?v=e14ebf2d0bc8';
+import {isBed,ZONES,MODULES,footprint,objectName} from './site.js?v=e14ebf2d0bc8';
+import {makeBed,fillBed,withPlants,optionsFor,individual,plantingName,plantingKeys} from './plants.js?v=e14ebf2d0bc8';
+import {equipment,coverDraft,isCover,sizeError} from './pieces.js?v=e14ebf2d0bc8';
+import {surround} from './arrangements.js?v=e14ebf2d0bc8';
+import {decide} from './dialogs.js?v=e14ebf2d0bc8';
+import {lightCheck} from './light.js?v=e14ebf2d0bc8';
+import {dayText} from './solar.js?v=e14ebf2d0bc8';
+import {generate} from './layouts.js?v=e14ebf2d0bc8';
 
 export class Edits extends Workspace {
   clearSelection() {

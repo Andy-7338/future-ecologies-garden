@@ -1,6 +1,6 @@
-import {footprint} from './site.js?v=a9a6e5c0a0a4';
-import {equipment,rotatedOffset,groups} from './pieces.js?v=a9a6e5c0a0a4';
-import {makeBed} from './plants.js?v=a9a6e5c0a0a4';
+import {footprint} from './site.js?v=e14ebf2d0bc8';
+import {equipment,rotatedOffset,groups} from './pieces.js?v=e14ebf2d0bc8';
+import {makeBed} from './plants.js?v=e14ebf2d0bc8';
 
 // Furniture, planters and a possible overhead element remain independently
 // editable after placement. For a turn, rotate their true local offsets.

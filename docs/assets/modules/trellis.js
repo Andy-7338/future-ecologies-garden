@@ -1,4 +1,4 @@
-import {pick,rng,TAU,tone} from './geometry.js?v=a9a6e5c0a0a4';
+import {pick,rng,TAU,tone} from './geometry.js?v=e14ebf2d0bc8';
 
 const iron='#754934',edge='#8a5840',tie='#8e8879';
 const greens=['#315830','#416936','#49703c','#628541','#719347','#86a44f'];

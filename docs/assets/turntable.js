@@ -2,7 +2,7 @@
 const aspect=1.6,period=120000;
 export async function makePreview(canvas){
   const [{GardenView},{example,openingView},{ROOF}]=await Promise.all([
-    import('./modules/view.js?v=a9a6e5c0a0a4'),import('./modules/example.js?v=a9a6e5c0a0a4'),import('./modules/site.js?v=a9a6e5c0a0a4')
+    import('./modules/view.js?v=e14ebf2d0bc8'),import('./modules/example.js?v=e14ebf2d0bc8'),import('./modules/site.js?v=e14ebf2d0bc8')
   ]);
   // Find the midpoint of the outline on each camera axis. The west wing
   // otherwise swings out of frame centre as the roof turns. Average nearby

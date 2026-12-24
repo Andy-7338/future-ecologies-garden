@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js';
-import {canvasOf} from './geometry.js?v=a9a6e5c0a0a4';
-import {stakePoint} from './stakes.js?v=a9a6e5c0a0a4';
-import {BORDERS,footprint,definition} from './site.js?v=a9a6e5c0a0a4';
-import {components,pieceSpec,isCover,EQUIPMENT} from './pieces.js?v=a9a6e5c0a0a4';
+import {canvasOf} from './geometry.js?v=e14ebf2d0bc8';
+import {stakePoint} from './stakes.js?v=e14ebf2d0bc8';
+import {BORDERS,footprint,definition} from './site.js?v=e14ebf2d0bc8';
+import {components,pieceSpec,isCover,EQUIPMENT} from './pieces.js?v=e14ebf2d0bc8';
 
 // Two maps in roof metres, rebuilt on layout changes only. A light pool is
 // independent of screen resolution and the number of GPU light uniforms.

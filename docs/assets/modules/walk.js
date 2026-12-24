@@ -1,5 +1,5 @@
-import {ground,personError} from './marks.js?v=a9a6e5c0a0a4';
-import {isRamp,rampAt,RAMP} from './ramp.js?v=a9a6e5c0a0a4';
+import {ground,personError} from './marks.js?v=e14ebf2d0bc8';
+import {isRamp,rampAt,RAMP} from './ramp.js?v=e14ebf2d0bc8';
 
 // The camera lives in world metres. Paths are not limited to painted zones.
 // A hidden design also hides its physical obstacles and elevation changes.

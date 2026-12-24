@@ -1,6 +1,6 @@
-import {WIDTH,DEPTH,ROOF,BORDERS,DECK_HEIGHT,footprint} from './site.js?v=a9a6e5c0a0a4';
-import {isCover,postInset,postRadius} from './pieces.js?v=a9a6e5c0a0a4';
-import {contains} from './solar.js?v=a9a6e5c0a0a4';
+import {WIDTH,DEPTH,ROOF,BORDERS,DECK_HEIGHT,footprint} from './site.js?v=e14ebf2d0bc8';
+import {isCover,postInset,postRadius} from './pieces.js?v=e14ebf2d0bc8';
+import {contains} from './solar.js?v=e14ebf2d0bc8';
 
 // These are annotations in world metres, independent of the planting grid.
 export const FIGURES=[

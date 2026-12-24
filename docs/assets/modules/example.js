@@ -1,11 +1,11 @@
-import {blank,repaint,editObject} from './model.js?v=a9a6e5c0a0a4';
-import {cellsOf} from './site.js?v=a9a6e5c0a0a4';
-import {makeBed} from './plants.js?v=a9a6e5c0a0a4';
-import {equipment} from './pieces.js?v=a9a6e5c0a0a4';
-import {writeLabel,movePerson} from './marks.js?v=a9a6e5c0a0a4';
+import {blank,repaint,editObject} from './model.js?v=e14ebf2d0bc8';
+import {cellsOf} from './site.js?v=e14ebf2d0bc8';
+import {makeBed} from './plants.js?v=e14ebf2d0bc8';
+import {equipment} from './pieces.js?v=e14ebf2d0bc8';
+import {writeLabel,movePerson} from './marks.js?v=e14ebf2d0bc8';
 
-import {template,openingView} from './example-data.js?v=a9a6e5c0a0a4';
-export {openingView};
+import {template,openingView,eveningView} from './example-data.js?v=e14ebf2d0bc8';
+export {openingView,eveningView};
 
 // The author placed the objects by hand. Keep that information intact in
 // downloads, but let visitors generate variations on the built-in pieces.

@@ -1,9 +1,9 @@
 import * as T from './three.module.min.js';
-import {$} from './controls.js?v=a9a6e5c0a0a4';
-import {clamp,ROOF,BORDERS,footprint,isBed} from './site.js?v=a9a6e5c0a0a4';
-import {isCover} from './pieces.js?v=a9a6e5c0a0a4';
-import {DEG} from './solar.js?v=a9a6e5c0a0a4';
-import {footfall,step} from './walk.js?v=a9a6e5c0a0a4';
+import {$} from './controls.js?v=e14ebf2d0bc8';
+import {clamp,ROOF,BORDERS,footprint,isBed} from './site.js?v=e14ebf2d0bc8';
+import {isCover} from './pieces.js?v=e14ebf2d0bc8';
+import {DEG} from './solar.js?v=e14ebf2d0bc8';
+import {footfall,step} from './walk.js?v=e14ebf2d0bc8';
 
 // Keep the editor's orthographic camera intact while walking the model.
 // No viewpoint, camera height or input state is written to the design.

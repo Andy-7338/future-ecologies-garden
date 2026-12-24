@@ -1,4 +1,4 @@
-import {nameKey,validateDesign} from './design-file.js?v=a9a6e5c0a0a4';
+import {nameKey,validateDesign} from './design-file.js?v=e14ebf2d0bc8';
 
 const DB='future-ecologies-research-lab',STORE='designs';
 // Render version for local preview images, independent of the design format.

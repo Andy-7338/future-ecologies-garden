@@ -8,9 +8,11 @@ The garden at NYU Shanghai is a long-term initiative aimed at developing the sev
 
 ## Example garden
 
-The two ramps lead to a row of tea, bamboo and abelia. Past the open-air table for six, paths wind between benches, trees and a small rock pool. Two tables for eight sit under the vine canopy.
+The two ramps lead to a row of tea, bamboo and abelia. Past the open-air table for six, the path winds between benches, Chinese silver grass and a small rock pool edged with blue salvia. Two tables for eight sit under the vine canopy.
 
 The medicinal beds grow wild chrysanthemum, balloon flower and fish mint near the three compost tumblers. Six beds on the other side of the teaching area hold bok choy, lettuce and mixed greens. Choose **Labels** in Overview to see the six named areas.
+
+[Visit the garden at 20:00](https://andy-7338.github.io/future-ecologies-garden/garden.html#evening) to see 26 solar lights among the plants.
 
 ## Explore and edit
 

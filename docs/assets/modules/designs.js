@@ -1,11 +1,11 @@
-import {$,escapeText,button,square} from './controls.js?v=a9a6e5c0a0a4';
-import {modal} from './modal.js?v=a9a6e5c0a0a4';
-import {History} from './model.js?v=a9a6e5c0a0a4';
-import {counts} from './layouts.js?v=a9a6e5c0a0a4';
-import {cameraState,cleanName,designData,downloadDesign,MAX_FILE,nextName,readDesign,validateDesign} from './design-file.js?v=a9a6e5c0a0a4';
-import {savedDesigns,updateDesign,THUMBNAIL_VERSION} from './design-store.js?v=a9a6e5c0a0a4';
-import {designThumbnail} from './design-view.js?v=a9a6e5c0a0a4';
-import {compareDesigns} from './compare.js?v=a9a6e5c0a0a4';
+import {$,escapeText,button,square} from './controls.js?v=e14ebf2d0bc8';
+import {modal} from './modal.js?v=e14ebf2d0bc8';
+import {History} from './model.js?v=e14ebf2d0bc8';
+import {counts} from './layouts.js?v=e14ebf2d0bc8';
+import {cameraState,cleanName,designData,downloadDesign,MAX_FILE,nextName,readDesign,validateDesign} from './design-file.js?v=e14ebf2d0bc8';
+import {savedDesigns,updateDesign,THUMBNAIL_VERSION} from './design-store.js?v=e14ebf2d0bc8';
+import {designThumbnail} from './design-view.js?v=e14ebf2d0bc8';
+import {compareDesigns} from './compare.js?v=e14ebf2d0bc8';
 
 const dateFormat=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'});
 const backupHint='Designs stay in this browser. Download a file to keep a backup or open it on another device.';

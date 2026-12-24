@@ -1,10 +1,10 @@
-import {isBed,objectName,footprint} from './site.js?v=a9a6e5c0a0a4';
-import {objectLocked} from './access.js?v=a9a6e5c0a0a4';
-import {bedContents} from './plants.js?v=a9a6e5c0a0a4';
-import {modal,footer} from './modal.js?v=a9a6e5c0a0a4';
-import {button,thumb} from './controls.js?v=a9a6e5c0a0a4';
-import {illustrations} from './thumbnails.js?v=a9a6e5c0a0a4';
-import {icon} from './icons.js?v=a9a6e5c0a0a4';
+import {isBed,objectName,footprint} from './site.js?v=e14ebf2d0bc8';
+import {objectLocked} from './access.js?v=e14ebf2d0bc8';
+import {bedContents} from './plants.js?v=e14ebf2d0bc8';
+import {modal,footer} from './modal.js?v=e14ebf2d0bc8';
+import {button,thumb} from './controls.js?v=e14ebf2d0bc8';
+import {illustrations} from './thumbnails.js?v=e14ebf2d0bc8';
+import {icon} from './icons.js?v=e14ebf2d0bc8';
 
 export function decide(title,message,label,yes) {
   const d=modal(title,'<p>'+message+'</p>',footer('dialog-yes',label));

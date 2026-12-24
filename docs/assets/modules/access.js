@@ -1,7 +1,7 @@
-import {W,H,N,index,inside,insidePlot,occupied,footprint,strips,floorCells,isBed} from './site.js?v=a9a6e5c0a0a4';
-import {EQUIPMENT,isCover,pieceSpec,sizeError} from './pieces.js?v=a9a6e5c0a0a4';
-import {isRamp,rampError,snapRamp} from './ramp.js?v=a9a6e5c0a0a4';
-import {plantHeight} from './plants.js?v=a9a6e5c0a0a4';
+import {W,H,N,index,inside,insidePlot,occupied,footprint,strips,floorCells,isBed} from './site.js?v=e14ebf2d0bc8';
+import {EQUIPMENT,isCover,pieceSpec,sizeError} from './pieces.js?v=e14ebf2d0bc8';
+import {isRamp,rampError,snapRamp} from './ramp.js?v=e14ebf2d0bc8';
+import {plantHeight} from './plants.js?v=e14ebf2d0bc8';
 
 // Each side of the slab meets at least a metre of timber decking. Pad the
 // grid with that band for tending and approach tests only. No exterior
