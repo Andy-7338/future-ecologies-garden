@@ -1,7 +1,7 @@
-import {clamp,WIDTH,DEPTH} from './site.js';
-import {FIGURES,cleanLabel,ground,personError,roofPoint,snapped} from './marks.js';
-import {button,header,showDetails,escapeText,number,press,square} from './controls.js';
-import {icon} from './icons.js';
+import {clamp,WIDTH,DEPTH} from './site.js?v=aa8544ea5842';
+import {FIGURES,cleanLabel,ground,personError,roofPoint,snapped} from './marks.js?v=aa8544ea5842';
+import {button,header,showDetails,escapeText,number,press,square} from './controls.js?v=aa8544ea5842';
+import {icon} from './icons.js?v=aa8544ea5842';
 
 export function findMark(view,mark) {
   return (mark?.type==='person'?view.actors:view.doc.labels).find(o=>o.id===mark?.id);

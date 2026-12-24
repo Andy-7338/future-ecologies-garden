@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js';
-import {canvasOf} from './geometry.js';
-import {stakePoint} from './stakes.js';
-import {BORDERS,footprint,definition} from './site.js';
-import {components,pieceSpec,isCover,EQUIPMENT} from './pieces.js';
+import {canvasOf} from './geometry.js?v=aa8544ea5842';
+import {stakePoint} from './stakes.js?v=aa8544ea5842';
+import {BORDERS,footprint,definition} from './site.js?v=aa8544ea5842';
+import {components,pieceSpec,isCover,EQUIPMENT} from './pieces.js?v=aa8544ea5842';
 
 // Two maps in roof metres, rebuilt on layout changes only. A light pool is
 // independent of screen resolution and the number of GPU light uniforms.
@@ -37,7 +37,7 @@ function occlusion(t,objects,site){
     for(const r of BORDERS)s.fillRect(...r);
     for(const o of objects){
       const {w,h}=footprint(o),height=definition(o).height;
-      const weight=isCover(o)?(o.kind==='pergola'?.21:.27)*Math.min(1,width):
+      const weight=isCover(o)?(.09+.18*(pieceSpec(o).shade??1))*Math.min(1,width):
         Math.min(.38,height/width*.38);
       s.fillStyle='rgba(255,255,255,'+weight+')';
       s.fillRect(o.x/2,o.z/2,w/2,h/2);

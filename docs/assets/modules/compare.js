@@ -1,11 +1,11 @@
-import {modal} from './modal.js';
-import {escapeText,button,square,segment,swatch} from './controls.js';
-import {counts} from './layouts.js';
-import {clockText} from './solar.js';
-import {ZONES} from './site.js';
-import {studyDate} from './design-file.js';
-import {DesignView} from './design-view.js';
-import {stepTurn} from './camera.js';
+import {modal} from './modal.js?v=aa8544ea5842';
+import {escapeText,button,square,segment,swatch} from './controls.js?v=aa8544ea5842';
+import {counts} from './layouts.js?v=aa8544ea5842';
+import {clockText} from './solar.js?v=aa8544ea5842';
+import {ZONES} from './site.js?v=aa8544ea5842';
+import {studyDate} from './design-file.js?v=aa8544ea5842';
+import {DesignView} from './design-view.js?v=aa8544ea5842';
+import {stepTurn} from './camera.js?v=aa8544ea5842';
 
 function panel(items,i){
   const options=items.map(({data},index)=>'<option value="'+index+'">'+

@@ -1,6 +1,6 @@
-import {$} from './controls.js';
-import {individual} from './plants.js';
-import {MODULES,clamp} from './site.js';
+import {$} from './controls.js?v=aa8544ea5842';
+import {individual} from './plants.js?v=aa8544ea5842';
+import {MODULES,clamp} from './site.js?v=aa8544ea5842';
 
 // Use the unrotated planter coordinates for a consistent planting surface
 // even when the rooftop is zoomed out or the bed is turned.

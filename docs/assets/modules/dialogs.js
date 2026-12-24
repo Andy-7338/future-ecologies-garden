@@ -1,10 +1,10 @@
-import {isBed,objectName,footprint} from './site.js';
-import {objectLocked} from './access.js';
-import {bedContents} from './plants.js';
-import {modal,footer} from './modal.js';
-import {button,thumb} from './controls.js';
-import {illustrations} from './thumbnails.js';
-import {icon} from './icons.js';
+import {isBed,objectName,footprint} from './site.js?v=aa8544ea5842';
+import {objectLocked} from './access.js?v=aa8544ea5842';
+import {bedContents} from './plants.js?v=aa8544ea5842';
+import {modal,footer} from './modal.js?v=aa8544ea5842';
+import {button,thumb} from './controls.js?v=aa8544ea5842';
+import {illustrations} from './thumbnails.js?v=aa8544ea5842';
+import {icon} from './icons.js?v=aa8544ea5842';
 
 export function decide(title,message,label,yes) {
   const d=modal(title,'<p>'+message+'</p>',footer('dialog-yes',label));
@@ -54,7 +54,7 @@ export function help() {
     '<div><h3>Browse plants</h3><p>Open the garden menu and choose Plant library to see all sizes. Search by common, Chinese or scientific name and filter by plant type. In a planter, use the information button for care notes and sources. Clumping bamboo fits Medium or Tall.</p></div>'+
     '<div><h3>Label an area</h3><p>Choose Labels, type a name, then click the roof. Select the floating name to drag, rename or delete it. The garden menu can hide all labels.</p></div>'+
     '<div><h3>Position people</h3><p>Drag a person with Select. You can also choose Position people in the garden menu, pick a person and enter coordinates or use Move. Tap People to reopen the panel on a phone.</p></div>'+
-    '<div><h3>Adjust furniture</h3><p>Choose a canopy or pergola under Equipment. Set width, depth and height before placement or select it to change its size. Select a tiered bench and use Add left or Add right to extend the row by one metre.</p></div>'+
+    '<div><h3>Adjust furniture</h3><p>In Equipment, choose a shade canopy, timber pergola or vegetation canopy. Set width, depth and height before placement or select it to change its size. Select a tiered bench and use Add left or Add right to extend the row by one metre.</p></div>'+
     '<div><h3>Protect an area</h3><p>Lock a selection or zone before generating. Hand edits are protected by default. Undo and redo work in this tab. Save the layout before you close it.</p></div>'+
     '<div><h3>Shortcuts</h3><dl class="shortcuts">'+list.map(([key,text])=>'<dt><kbd>'+key+'</kbd></dt><dd>'+text+'</dd>').join('')+
     '</dl></div><p class="hint">For design review. Shadows, plant requirements and capacities are estimates. Structural loads and installation details need separate review.</p></div>');

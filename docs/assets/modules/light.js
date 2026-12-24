@@ -1,7 +1,7 @@
-import {footprint,MODULES} from './site.js';
-import {pieceSpec} from './pieces.js';
-import {PLANTS,plantHeight,plantingKeys} from './plants.js';
-import {sunPosition,existingShadows,contains} from './solar.js';
+import {footprint,MODULES} from './site.js?v=aa8544ea5842';
+import {pieceSpec} from './pieces.js?v=aa8544ea5842';
+import {PLANTS,plantHeight,plantingKeys} from './plants.js?v=aa8544ea5842';
+import {sunPosition,existingShadows,contains} from './solar.js?v=aa8544ea5842';
 
 // Quick single-bed light check, separate from the live shadow map.
 // Use the Shanghai study date and the bed's own planting height. The
@@ -27,7 +27,7 @@ function obstacle(o) {
   const {w,h}=footprint(o),x0=o.x*.5,z0=o.z*.5;
   const piece=pieceSpec(o);
   return {x0,z0,x1:x0+w*.5,z1:z0+h*.5,height:piece?.height??plantHeight(o),
-    roof:piece?.overhead?(o.kind==='pergola'?.66:1):0,rim:MODULES[o.kind]?.height};
+    roof:piece?.overhead?(piece.shade??1):0,rim:MODULES[o.kind]?.height};
 }
 function blocks({x0,z0,x1,z1,height,roof,rim},x,y,z,dx,dz) {
   if(roof) {

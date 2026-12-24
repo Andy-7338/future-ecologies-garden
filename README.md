@@ -4,18 +4,27 @@
 
 The garden at NYU Shanghai is a long-term initiative aimed at developing the seventh-floor rooftop into a living laboratory for interdisciplinary research and education.
 
-![The example garden with its timber pergola, planting beds and teaching tables](docs/assets/pergola.webp)
+![The example garden with two wheelchair ramps, planting beds, a vine canopy and a timber classroom pergola](docs/assets/pergola.webp)
+
+## Example garden
+
+A path between two ramps runs alongside the bamboo and abelia planters. Meet at the open-air table for four, or sit under the vine canopy at the table for six. The timber pergola shelters 14 classroom seats and a separate demonstration bench.
+
+The staff garden has four beds of bok choy and lettuce and a tool cabinet. The medicinal beds hold wild chrysanthemum, balloon flower, danshen and fish mint. A clear strip in front of the two compost tumblers gives room to work.
 
 ## Explore and edit
 
-- **Explore Garden** opens the example with the timber pergola. In **Overview**, show or hide labels and people, and explore sun and shade. Use the arrows on the right to turn the view smoothly in 90° steps. When you zoom in, the camera turns around your chosen spot. **Fit** brings the whole roof back into view. The camera respects the device’s reduced motion setting.
+- **Explore Garden** opens the Example garden. In **Overview**, show or hide labels and people, and explore sun and shade. Use the arrows on the right to turn the view smoothly in 90° steps. When you zoom in, the camera turns around your chosen spot. **Fit** brings the whole roof back into view. The camera respects the device’s reduced motion setting.
 - **Overview → Path view** lets you drop a pin on a clear part of the slab, deck or ramp. Press Enter to try the suggested spot. Drag to look around, use the arrows to turn and walk, and scroll or pinch to zoom. Tap the height below the map to switch between 1.60 m standing and 1.20 m seated. **Move pin** chooses a new spot. **Exit** or Esc restores your previous overhead view, including its zoom and position.
 - **Sun & shade → Dusk** shows evening lighting for the selected date. Toggle **Evening lights** to compare. **Play through day** takes the garden from morning to evening in Shanghai. Lighting and shadows are illustrative. The model does not calculate solar charge or measured light levels.
 - **Edit → Quick tutorial** highlights six starting points. Choose **Next** to continue or click a highlighted tool to use it. The garden menu at the top left lets you start with a blank roof.
 - In **Edit**, choose a dark timber planter, furniture or equipment once. Click or tap each spot to place another copy with the same settings. **Undo** removes one placement at a time. Choose **Select** or press **Esc** to finish.
 - **Save** keeps a named version in this browser. Use **Designs** to open or compare versions. For more than 24 designs, use the page menu or arrows to browse your library. Changing an example affects only your own working copy.
 
-## Equipment
+## Furniture and equipment
+
+- **Edit → Furniture → Seating → Table for 4** places a square table with a separate seat on each side.
+- **Edit → Furniture → Equipment → Vegetation canopy** adds a steel frame with four planting pockets, vines and tension wires. Choose a width, depth and height before placing it, or use **Select** to click a post and **Apply size** to adjust that canopy. The example uses a 5 × 5 m frame. Furniture under the canopy stays independently editable.
 
 - **Edit → Furniture → Equipment → Solar stake** adds a small solar light inside a planter. Select the light or its planter to move or remove it. Each light stays with its bed when you move or rotate it.
 - **Edit → Furniture → Equipment → Wheelchair ramp** highlights places along the slab edge where a ramp fits. Choose a green mark. The raised end faces the deck automatically, and the outlines show the flat spaces to keep clear.

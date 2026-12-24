@@ -1,11 +1,11 @@
-import {MODULES,isBed} from './site.js';
-import {objectLocked} from './access.js';
-import {PLANTS,plantReferences,matchesPlant,CATEGORIES,RANGE} from './catalogue.js';
-import {optionsFor,cropsFor,plantingName,fillBed,makeBed} from './plants.js';
-import {icon} from './icons.js';
-import {button,thumb,terms,press,check,escapeText} from './controls.js';
-import {modal} from './modal.js';
-import {illustrations} from './thumbnails.js';
+import {MODULES,isBed} from './site.js?v=aa8544ea5842';
+import {objectLocked} from './access.js?v=aa8544ea5842';
+import {PLANTS,plantReferences,matchesPlant,CATEGORIES,RANGE} from './catalogue.js?v=aa8544ea5842';
+import {optionsFor,cropsFor,plantingName,fillBed,makeBed} from './plants.js?v=aa8544ea5842';
+import {icon} from './icons.js?v=aa8544ea5842';
+import {button,thumb,terms,press,check,escapeText} from './controls.js?v=aa8544ea5842';
+import {modal} from './modal.js?v=aa8544ea5842';
+import {illustrations} from './thumbnails.js?v=aa8544ea5842';
 
 const total=Object.keys(PLANTS).length;
 const sizes=p=>[...p.beds].map(b=>MODULES[b].name).join(', ');

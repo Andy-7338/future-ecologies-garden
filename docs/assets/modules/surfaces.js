@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {WIDTH,DEPTH,DECK_HEIGHT,ROOF,BORDERS} from './site.js';
-import {canvasOf,texture,slab,rng,pick,floorPlane} from './geometry.js';
+import {WIDTH,DEPTH,DECK_HEIGHT,ROOF,BORDERS} from './site.js?v=aa8544ea5842';
+import {canvasOf,texture,slab,rng,pick,floorPlane} from './geometry.js?v=aa8544ea5842';
 
 // All surface detail is generated in local metres. The photographs provide
 // colour and scale references only. No photo pixels are embedded here.

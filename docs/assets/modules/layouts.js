@@ -1,11 +1,12 @@
-import {W,H,N,cellsOf,point,occupied,footprint,insidePlot,isBed,FURNISHABLE} from './site.js';
-import {equipment,isCover,EQUIPMENT,pieceSpec} from './pieces.js';
-import {PLANTS,makeBed,fillBed,optionsFor,cropsFor,plantingKeys} from './plants.js';
-import {rng,pick} from './geometry.js';
-import {arrange,classroom,surround} from './arrangements.js';
-import {placeSet,editObject,splitPatches} from './model.js';
-import {objectLocked,spatialMap,pathReport} from './access.js';
-import {sunHours,lightCheck} from './light.js';
+import {W,H,N,cellsOf,point,occupied,footprint,insidePlot,isBed,FURNISHABLE} from './site.js?v=aa8544ea5842';
+import {equipment,isCover,EQUIPMENT,pieceSpec} from './pieces.js?v=aa8544ea5842';
+import {PLANTS,makeBed,fillBed,optionsFor,cropsFor,plantingKeys} from './plants.js?v=aa8544ea5842';
+import {rng,pick} from './geometry.js?v=aa8544ea5842';
+import {arrange,classroom,surround} from './arrangements.js?v=aa8544ea5842';
+import {placeSet,editObject,splitPatches} from './model.js?v=aa8544ea5842';
+import {objectLocked,spatialMap,pathReport} from './access.js?v=aa8544ea5842';
+import {sunHours,lightCheck} from './light.js?v=aa8544ea5842';
+import {labelsForVariation} from './example.js?v=aa8544ea5842';
 
 export const STRATEGIES=['Teaching first','Food growing first','Social garden'];
 export const PREFERENCES=[
@@ -424,6 +425,7 @@ function variant(source,config,attempt) {
   const title=part==='plants'?['Edible greens','Herbs & shrubs','Flowers & foliage'][style]:
     scope==='zone'?names[doc.patches[zone].kind][style]:STRATEGIES[strategy];
   const next={...result,name:scope==='new'?title:source.name,generation:{...config,attempt}};
+  if(source.labels.length)next.labels=labelsForVariation(source,next);
   const current=new Set(builder.created);
   const local=next.objects.filter(o=>current.has(o.id));
   const notes=[];

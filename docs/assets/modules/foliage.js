@@ -1,5 +1,5 @@
-import {botanicalForm,bloom} from './botany.js';
-import {pick,rng,TAU,tone} from './geometry.js';
+import {botanicalForm,bloom} from './botany.js?v=aa8544ea5842';
+import {pick,rng,TAU,tone} from './geometry.js?v=aa8544ea5842';
 
 const greens={
   citrus:['#285238','#376636','#588237','#5d873b','#7c9f39'],

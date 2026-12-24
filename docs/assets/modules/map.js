@@ -1,8 +1,8 @@
-import {N,W,H,STEP,ZONES,point,footprint,floorCells,definition,aisles,isBed} from './site.js';
-import {landings,isRamp} from './ramp.js';
-import {stakePoint} from './stakes.js';
-import {pathReport,rampEntries} from './access.js';
-import {isCover,EQUIPMENT} from './pieces.js';
+import {N,W,H,STEP,ZONES,point,footprint,floorCells,definition,aisles,isBed} from './site.js?v=aa8544ea5842';
+import {landings,isRamp} from './ramp.js?v=aa8544ea5842';
+import {stakePoint} from './stakes.js?v=aa8544ea5842';
+import {pathReport,rampEntries} from './access.js?v=aa8544ea5842';
+import {isCover,EQUIPMENT} from './pieces.js?v=aa8544ea5842';
 const DARK='#183e31', ACTIVE='#036947', ALERT='#ae372c';
 const poly=(c,pts)=>{
   c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();

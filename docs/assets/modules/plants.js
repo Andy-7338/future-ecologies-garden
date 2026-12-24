@@ -1,7 +1,7 @@
-import {MODULES,STEP,footprint} from './site.js';
-import {rotatedOffset} from './pieces.js';
+import {MODULES,STEP,footprint} from './site.js?v=aa8544ea5842';
+import {rotatedOffset} from './pieces.js?v=aa8544ea5842';
 
-import {PLANTS} from './catalogue.js';
+import {PLANTS} from './catalogue.js?v=aa8544ea5842';
 export {PLANTS};
 export const MIXES={
   greens:{name:'Leafy mix',keys:['lettuce','ruby','bok']},

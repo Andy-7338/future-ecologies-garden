@@ -1,4 +1,4 @@
-import { CAMPUS, buildings } from './site.js';
+import { CAMPUS, buildings } from './site.js?v=aa8544ea5842';
 
 export const STUDY_DAYS=['03-21','06-21','09-21','12-21'];
 export const DEG=Math.PI/180;

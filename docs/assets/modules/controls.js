@@ -1,4 +1,4 @@
-import {icon} from './icons.js';
+import {icon} from './icons.js?v=aa8544ea5842';
 export const $=s=>document.querySelector(s);
 export const button=(act,label,img='',classes='',attr='')=>
   '<button type="button" class="'+classes+'" data-action="'+act+'" '+attr+'>'+(img?icon(img):'')+label+'</button>';

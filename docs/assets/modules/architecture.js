@@ -1,12 +1,12 @@
 import * as T from './three.module.min.js';
-import {ROOF,DECK_HEIGHT,MODULES,BORDERS,footprint} from './site.js';
-import {Batch,canvasOf,texture,rng,tone,pick,floorPlane} from './geometry.js';
-import {specimen,borderPlanting} from './foliage.js';
-import {plantPosition} from './plants.js';
-import {isCover,pieceSpec} from './pieces.js';
-import {solarStake} from './equipment.js';
-import {foundation} from './surfaces.js';
-import {buildPiece} from './furniture.js';
+import {ROOF,DECK_HEIGHT,MODULES,BORDERS,footprint} from './site.js?v=aa8544ea5842';
+import {Batch,canvasOf,texture,rng,tone,pick,floorPlane} from './geometry.js?v=aa8544ea5842';
+import {specimen,borderPlanting} from './foliage.js?v=aa8544ea5842';
+import {plantPosition} from './plants.js?v=aa8544ea5842';
+import {isCover,pieceSpec,postInset,postRadius} from './pieces.js?v=aa8544ea5842';
+import {solarStake} from './equipment.js?v=aa8544ea5842';
+import {foundation} from './surfaces.js?v=aa8544ea5842';
+import {buildPiece} from './furniture.js?v=aa8544ea5842';
 
 const LINER='#e4e5e0',SOIL='#554137';
 export function frame(B,x,y,z,w,d,h,t,color) {
@@ -87,7 +87,8 @@ export function contactMap(parent,objects) {
       } else {
         const {width:l,depth:d}=pieceSpec(o);
         if(isCover(o)) {
-          for(const k of [-1,1])for(const j of [-1,1])c.fillRect(k*(l/2-.14)-.09,j*(d/2-.14)-.09,.18,.18);
+          const t=postInset(o),r=postRadius(o);
+          for(const k of [-1,1])for(const j of [-1,1])c.fillRect(k*(l/2-t)-r,j*(d/2-t)-r,r*2,r*2);
         } else {
           c.globalAlpha=.26;c.fillRect(-l/2+.065,-d/2+.065,l-.13,d-.13);
         }

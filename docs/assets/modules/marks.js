@@ -1,6 +1,6 @@
-import {WIDTH,DEPTH,ROOF,BORDERS,DECK_HEIGHT,footprint} from './site.js';
-import {isCover} from './pieces.js';
-import {contains} from './solar.js';
+import {WIDTH,DEPTH,ROOF,BORDERS,DECK_HEIGHT,footprint} from './site.js?v=aa8544ea5842';
+import {isCover,postInset,postRadius} from './pieces.js?v=aa8544ea5842';
+import {contains} from './solar.js?v=aa8544ea5842';
 
 // These are annotations in world metres, independent of the planting grid.
 export const FIGURES=[
@@ -29,8 +29,9 @@ export function personError(objects,{x,z,id},others) {
     const {w,h}=footprint(o),X=o.x/2,Z=o.z/2;
     if(!intersects(x,z,X,Z,w/2,h/2))continue;
     if(!isCover(o))return 'Choose an open spot beside the furniture and planters.';
-    for(const a of [X+.14,X+w/2-.14])for(const b of [Z+.14,Z+h/2-.14])
-      if(Math.hypot(x-a,z-b)<.36)return 'Move clear of the post.';
+    const t=postInset(o),r=postRadius(o);
+    for(const a of [X+t,X+w/2-t])for(const b of [Z+t,Z+h/2-t])
+      if(intersects(x,z,a-r,b-r,2*r,2*r))return 'Move clear of the post.';
   }
   return null;
 }

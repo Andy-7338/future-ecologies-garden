@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js';
-import {canvasOf,clearGroup,Batch} from './geometry.js';
-import {buildGarden} from './architecture.js';
-import {equipment,EQUIPMENT} from './pieces.js';
-import {specimen} from './foliage.js';
-import {makeBed,cropsFor} from './plants.js';
-import {MODULES} from './site.js';
+import {canvasOf,clearGroup,Batch} from './geometry.js?v=aa8544ea5842';
+import {buildGarden} from './architecture.js?v=aa8544ea5842';
+import {equipment,EQUIPMENT} from './pieces.js?v=aa8544ea5842';
+import {specimen} from './foliage.js?v=aa8544ea5842';
+import {makeBed,cropsFor} from './plants.js?v=aa8544ea5842';
+import {MODULES} from './site.js?v=aa8544ea5842';
 
 const cache=new Map();
 // Render the actual catalogue models at a small size using the garden's

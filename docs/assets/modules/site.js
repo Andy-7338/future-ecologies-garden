@@ -1,4 +1,4 @@
-import {EQUIPMENT,isCover,pieceSpec} from './pieces.js';
+import {EQUIPMENT,isCover,pieceSpec} from './pieces.js?v=aa8544ea5842';
 // Plan coordinates in metres. +x runs along the long edge to the offices,
 // +z runs down the drawing. Only the red teaching rectangle is editable.
 export const STEP = 0.5, W = 36, H = 30, N = W * H;

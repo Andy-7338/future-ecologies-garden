@@ -1,13 +1,13 @@
-import {ZONES,MODULES,FURNISHABLE,squareMetres,isBed,footprint,objectName} from './site.js';
-import {EQUIPMENT,pieces,dimensions,isCover,coverDraft,pieceSpec} from './pieces.js';
-import {objectLocked,pathReport} from './access.js';
-import {PLANTS,bedContents,makeBed,plantingKeys} from './plants.js';
-import {plantChooser,activePlant} from './plant-library.js';
-import {lightCheck} from './light.js';
-import {surround} from './arrangements.js';
-import {STUDY_DAYS,clockText,dayText} from './solar.js';
-import {button,header,showDetails,divider,press,thumb,toggle,number,segment,square,swatch,check,terms} from './controls.js';
-import {icon} from './icons.js';
+import {ZONES,MODULES,FURNISHABLE,squareMetres,isBed,footprint,objectName} from './site.js?v=aa8544ea5842';
+import {EQUIPMENT,pieces,dimensions,isCover,coverDraft,pieceSpec} from './pieces.js?v=aa8544ea5842';
+import {objectLocked,pathReport} from './access.js?v=aa8544ea5842';
+import {PLANTS,bedContents,makeBed,plantingKeys} from './plants.js?v=aa8544ea5842';
+import {plantChooser,activePlant} from './plant-library.js?v=aa8544ea5842';
+import {lightCheck} from './light.js?v=aa8544ea5842';
+import {surround} from './arrangements.js?v=aa8544ea5842';
+import {STUDY_DAYS,clockText,dayText} from './solar.js?v=aa8544ea5842';
+import {button,header,showDetails,divider,press,thumb,toggle,number,segment,square,swatch,check,terms} from './controls.js?v=aa8544ea5842';
+import {icon} from './icons.js?v=aa8544ea5842';
 
 export function zonePanel(doc,ui) {
   const p=doc.patches[ui.patch];
@@ -96,11 +96,12 @@ export function planterTools(ui) {
 function pieceOptions(o,fresh=false,locked=false) {
   if(isCover(o)&&!locked) {
     const {width,depth,height}=pieceSpec(o);
+    const vines=o.kind==='trellis'?'<p class="small">Vines climb square steel posts and spread across tension wires for dappled shade.</p>':'';
     return '<div class="stack tight rule cover-form"><h3>'+(fresh?pieceSpec(o).name+' · metres':'Size in metres')+'</h3><div class="size-fields">'+
       number('width','Width',width,1.5,18,.5)+number('depth','Depth',depth,1.5,18,.5)+number('height','Height',height,2.65,5,.01)+'</div>'+
       '<div class="row">'+button('reset-size','Default','','outline')+
       button('resize',fresh?'Use size':'Apply size','check','primary')+'</div>'+
-      '<p class="small">Width and depth turn with the structure. Use 0.5 m steps. '+(fresh?'Set the size before placing.':'The top-left corner stays fixed in plan.')+'</p></div>';
+      '<p class="small">Width and depth turn with the structure. Use 0.5 m steps. '+(fresh?'Set the size before placing.':'The top-left corner stays fixed in plan.')+'</p>'+vines+'</div>';
   }
   if(o.kind==='solar')return '<p class="hint">Click inside a planter to insert a light. Its small solar panel sits above the soil. Check for shade from tall plants.</p>';
   if(o.kind==='ramp')return '<p class="hint">'+(fresh?'Choose a green mark along the edge of the slab. The ramp turns automatically.':'Drag to another edge to turn the ramp.')+' The outlines show the level landings.</p>'+
@@ -119,11 +120,12 @@ export function furniturePanel(ui) {
   const items=surround(k,0,0,ui.turn);
   const width=Math.max(...items.map(o=>o.x+footprint(o).w)),depth=Math.max(...items.map(o=>o.z+footprint(o).h));
   // Keep the entire catalogue in view until the user chooses a cover.
-  // Show its dimensions just below the pair of shade thumbnails.
-  const cards=pieces.filter(key=>EQUIPMENT[key].section===ui.category).map(key=>button('piece:'+key,
+  // Place the controls just below the row of the chosen item.
+  const keys=pieces.filter(key=>EQUIPMENT[key].section===ui.category);
+  const cards=keys.map(key=>button('piece:'+key,
     thumb(key)+'<span>'+EQUIPMENT[key].name+'</span><small>'+dimensions(key===k?draft:key,key===k?ui.turn:0)+'</small>','','tile',press(k===key)));
   const inline=v.overhead&&ui.sizeOpen||k==='ramp'||k==='solar';
-  if(inline)cards.splice(v.overhead?2:4,0,'<div class="piece-info stack">'+pieceOptions(draft,true)+'</div>');
+  if(inline)cards.splice(2*Math.ceil((keys.indexOf(k)+1)/2),0,'<div class="piece-info stack">'+pieceOptions(draft,true)+'</div>');
   return header('Furniture & equipment')+'<div class="stack">'+
     segment('category',['Seating','Tables','Equipment'].map(k=>[k,k]),ui.category,'Furniture type')+
     '<div class="tiles pieces">'+cards.join('')+'</div>'+

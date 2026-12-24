@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {RAMP} from './ramp.js';
+import {RAMP} from './ramp.js?v=aa8544ea5842';
 
 export function solarStake(B,x,y,z){
   const dark='#323b37',brass='#957351';

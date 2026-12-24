@@ -1,17 +1,17 @@
-import {Workspace,compact} from './workspace.js';
-import {setStake} from './stakes.js';
-import {findMark} from './annotations.js';
-import {writeLabel,movePerson,FIGURES,cleanLabel} from './marks.js';
-import {blank,repaint,updatePatch,placeSet,groupEdit,editObject} from './model.js';
-import {example} from './example.js';
-import {isBed,ZONES,MODULES,footprint,objectName} from './site.js';
-import {makeBed,fillBed,withPlants,optionsFor,individual,plantingName,plantingKeys} from './plants.js';
-import {equipment,coverDraft,isCover,sizeError} from './pieces.js';
-import {surround} from './arrangements.js';
-import {decide} from './dialogs.js';
-import {lightCheck} from './light.js';
-import {dayText} from './solar.js';
-import {generate} from './layouts.js';
+import {Workspace,compact} from './workspace.js?v=aa8544ea5842';
+import {setStake} from './stakes.js?v=aa8544ea5842';
+import {findMark} from './annotations.js?v=aa8544ea5842';
+import {writeLabel,movePerson,FIGURES,cleanLabel} from './marks.js?v=aa8544ea5842';
+import {blank,repaint,updatePatch,placeSet,groupEdit,editObject} from './model.js?v=aa8544ea5842';
+import {example} from './example.js?v=aa8544ea5842';
+import {isBed,ZONES,MODULES,footprint,objectName} from './site.js?v=aa8544ea5842';
+import {makeBed,fillBed,withPlants,optionsFor,individual,plantingName,plantingKeys} from './plants.js?v=aa8544ea5842';
+import {equipment,coverDraft,isCover,sizeError} from './pieces.js?v=aa8544ea5842';
+import {surround} from './arrangements.js?v=aa8544ea5842';
+import {decide} from './dialogs.js?v=aa8544ea5842';
+import {lightCheck} from './light.js?v=aa8544ea5842';
+import {dayText} from './solar.js?v=aa8544ea5842';
+import {generate} from './layouts.js?v=aa8544ea5842';
 
 export class Edits extends Workspace {
   clearSelection() {

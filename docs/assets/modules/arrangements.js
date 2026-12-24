@@ -1,6 +1,6 @@
-import {footprint} from './site.js';
-import {equipment,rotatedOffset,groups} from './pieces.js';
-import {makeBed} from './plants.js';
+import {footprint} from './site.js?v=aa8544ea5842';
+import {equipment,rotatedOffset,groups} from './pieces.js?v=aa8544ea5842';
+import {makeBed} from './plants.js?v=aa8544ea5842';
 
 // Furniture, planters and a possible overhead element remain independently
 // editable after placement. For a turn, rotate their true local offsets.
@@ -17,7 +17,7 @@ export function arrange(items,x=0,z=0,turn=0) {
 }
 export function surround(kind,x=0,z=0,turn=0) {
   if(!groups.includes(kind))return [equipment(kind,x,z,turn)];
-  const side=kind==='pair'?4:kind==='six'?6:8;
+  const side=kind==='pair'?4:kind==='eight'?8:6;
   const items=[equipment(kind,2,2),makeBed('M',0,2,1,'salvia')];
   if(side===4)items.push(makeBed('L',0,0,0,'marigold'));
   else {

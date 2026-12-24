@@ -1,11 +1,11 @@
-import {W,H,STEP,index,point,inside,clamp,footprint,ZONES,objectName,squareMetres} from './site.js';
-import {pickMark,findMark,markPreview,targetPoint} from './annotations.js';
-import {isRamp,snapRamp} from './ramp.js';
-import {stakeTarget,pickStake} from './stakes.js';
-import {FIGURES,snapped} from './marks.js';
-import {objectLocked} from './access.js';
-import {fillCells,stroke,groupEdit,paintBlocked,placeSet} from './model.js';
-import {$} from './controls.js';
+import {W,H,STEP,index,point,inside,clamp,footprint,ZONES,objectName,squareMetres} from './site.js?v=aa8544ea5842';
+import {pickMark,findMark,markPreview,targetPoint} from './annotations.js?v=aa8544ea5842';
+import {isRamp,snapRamp} from './ramp.js?v=aa8544ea5842';
+import {stakeTarget,pickStake} from './stakes.js?v=aa8544ea5842';
+import {FIGURES,snapped} from './marks.js?v=aa8544ea5842';
+import {objectLocked} from './access.js?v=aa8544ea5842';
+import {fillCells,stroke,groupEdit,paintBlocked,placeSet} from './model.js?v=aa8544ea5842';
+import {$} from './controls.js?v=aa8544ea5842';
 
 function getCells(app,start,at) {
   const ui=app.ui;

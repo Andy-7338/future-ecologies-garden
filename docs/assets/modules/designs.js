@@ -1,11 +1,11 @@
-import {$,escapeText,button,square} from './controls.js';
-import {modal} from './modal.js';
-import {History} from './model.js';
-import {counts} from './layouts.js';
-import {cameraState,cleanName,designData,downloadDesign,MAX_FILE,nextName,readDesign,validateDesign} from './design-file.js';
-import {savedDesigns,updateDesign,THUMBNAIL_VERSION} from './design-store.js';
-import {designThumbnail} from './design-view.js';
-import {compareDesigns} from './compare.js';
+import {$,escapeText,button,square} from './controls.js?v=aa8544ea5842';
+import {modal} from './modal.js?v=aa8544ea5842';
+import {History} from './model.js?v=aa8544ea5842';
+import {counts} from './layouts.js?v=aa8544ea5842';
+import {cameraState,cleanName,designData,downloadDesign,MAX_FILE,nextName,readDesign,validateDesign} from './design-file.js?v=aa8544ea5842';
+import {savedDesigns,updateDesign,THUMBNAIL_VERSION} from './design-store.js?v=aa8544ea5842';
+import {designThumbnail} from './design-view.js?v=aa8544ea5842';
+import {compareDesigns} from './compare.js?v=aa8544ea5842';
 
 const dateFormat=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'});
 const backupHint='Designs stay in this browser. Download a file to keep a backup or open it on another device.';

@@ -235,7 +235,7 @@ function family(type) {
   if(library.has(type))return library.get(type);
   let geo,options={vertexColors:true};
   if(type==='box'||type==='strip'||type==='soil') geo=shaded(new T.BoxGeometry(),.74);
-  else if(type==='board')geo=boardGeometry();
+  else if(type==='board'||type==='steel')geo=boardGeometry();
   else if(type==='stem') geo=shaded(new T.CylinderGeometry(.375,.5,1,7));
   else if(type==='pole') geo=shaded(new T.CylinderGeometry(.5,.5,1,8));
   else if(type==='rock')geo=fieldstone();

@@ -1,9 +1,10 @@
 import * as T from './three.module.min.js';
-import {rampMesh,solarStake} from './equipment.js';
-import {tiers,tumbler,rockPool} from './fixtures.js';
-import {EQUIPMENT,components,pieceSpec} from './pieces.js';
-import {footprint} from './site.js';
-import {rng,tone} from './geometry.js';
+import {rampMesh,solarStake} from './equipment.js?v=aa8544ea5842';
+import {tiers,tumbler,rockPool} from './fixtures.js?v=aa8544ea5842';
+import {vegetationCanopy} from './trellis.js?v=aa8544ea5842';
+import {EQUIPMENT,components,pieceSpec} from './pieces.js?v=aa8544ea5842';
+import {footprint} from './site.js?v=aa8544ea5842';
+import {rng,tone} from './geometry.js?v=aa8544ea5842';
 
 const WOOD='#dbac76',DARK='#4c5049',RIM='#52594f';
 
@@ -44,6 +45,7 @@ export function buildPiece(B,parent,o) {
     };
     if(kind==='solar')solarStake(B,cx,.08,cz);
     else if(kind==='ramp')rampMesh(B,parent,pos,a);
+    else if(kind==='trellis')vegetationCanopy(B,pos,a,spec);
     else if(kind==='tiers')tiers(B,pos,box,wood);
     else if(kind==='tumbler')tumbler(B,pos,box,a);
     else if(kind==='rock')rockPool(B,pos,box,random);
@@ -59,7 +61,12 @@ export function buildPiece(B,parent,o) {
     } else if(['desk','table','pedestal','work','longWork'].includes(kind)) {
       plankTop(.7,.1,kind==='work'||kind==='longWork'?7:5);
       if(kind==='pedestal')box(0,.30,0,.98,.6,.1,wood(.88));
-      else if(kind==='work') {
+      else if(kind==='work'&&o.kind==='four') {
+        // A central foot leaves all four sides of the square table open.
+        box(0,.026,0,.62,.052,.62,DARK);
+        box(0,.32,0,.16,.56,.16,DARK);
+        box(0,.572,0,.49,.048,.49,DARK);
+      } else if(kind==='work') {
         box(l/2-.05,.3,0,.1,.6,d,wood(.94));
         box(.05,.3,-d/2+.05,l-.1,.6,.1,wood(.86));
       } else {

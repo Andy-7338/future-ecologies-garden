@@ -1,16 +1,16 @@
 import * as T from './three.module.min.js';
-import {WIDTH,DEPTH,definition,footprint,clamp,buildings} from './site.js';
-import {projection,startTurn,stepTurn} from './camera.js';
-import {atmosphere} from './atmosphere.js';
-import {createSurfaces} from './materials.js';
-import {GardenLights} from './lighting.js';
-import {makePass} from './finish.js';
-import {sunPosition} from './solar.js';
-import {slab,clearGroup,canvasOf,texture,floorPlane} from './geometry.js';
-import {isCover} from './pieces.js';
-import {buildRoof,buildGarden,contactMap,buildFixtures,buildPlanting,gardenChanges} from './architecture.js';
-import {buildPeople} from './people.js';
-import {peopleFor,ground} from './marks.js';
+import {WIDTH,DEPTH,definition,footprint,clamp,buildings} from './site.js?v=aa8544ea5842';
+import {projection,startTurn,stepTurn} from './camera.js?v=aa8544ea5842';
+import {atmosphere} from './atmosphere.js?v=aa8544ea5842';
+import {createSurfaces} from './materials.js?v=aa8544ea5842';
+import {GardenLights} from './lighting.js?v=aa8544ea5842';
+import {makePass} from './finish.js?v=aa8544ea5842';
+import {sunPosition} from './solar.js?v=aa8544ea5842';
+import {slab,clearGroup,canvasOf,texture,floorPlane} from './geometry.js?v=aa8544ea5842';
+import {isCover,postInset,postRadius} from './pieces.js?v=aa8544ea5842';
+import {buildRoof,buildGarden,contactMap,buildFixtures,buildPlanting,gardenChanges} from './architecture.js?v=aa8544ea5842';
+import {buildPeople} from './people.js?v=aa8544ea5842';
+import {peopleFor,ground} from './marks.js?v=aa8544ea5842';
 
 export class GardenView {
   constructor(canvas,source=null) {
@@ -249,7 +249,8 @@ export class GardenView {
       if(y1<y0)continue;
       if(isCover(o)) {
         const a=x+y0*vx-X,b=z+y0*vz-Z;
-        const post=Math.min(a,w/2-a)<.29 && Math.min(b,h/2-b)<.29;
+        const corner=postInset(o)+postRadius(o)+.06;
+        const post=Math.min(a,w/2-a)<corner && Math.min(b,h/2-b)<corner;
         if(y1>=ymax-.25||post)cover=o;
       } else if(y1>nearest){nearest=y1;best=o;}
     }

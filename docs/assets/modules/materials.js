@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {rng,canvasOf} from './geometry.js';
+import {rng,canvasOf} from './geometry.js?v=aa8544ea5842';
 
 // Two seamless maps in metres, independent of the camera and sun angle.
 // Fine grain and soft mottling get separate mip levels for the full roof.
@@ -195,6 +195,14 @@ const effects={
     diffuseColor.rgb=mix(foliage,muted*vec3(.9,1.1,.94),green);
     surfaceR=.68;
   `,
+  steel:`
+    // Fine, broken oxide on the square sections, with a satin edge.
+    float patina=texture2D(sand,vStock*vec2(.72,1.08)).r-.5;
+    float pitting=texture2D(sand,vStock*5.7).r-.5;
+    diffuseColor.rgb*=1.+weather*(patina*vec3(1.7,1.1,.83)+pitting*.78);
+    heightSample=pitting*.00052+patina*.00048;
+    surfaceR=.63+patina*.2;
+  `,
   soil:`
     vec2 bed=vSurface.xz;
     float earth=texture2D(sand,bed*1.73).r-.5;
@@ -325,7 +333,7 @@ export function createSurfaces(fields){
     const leaf=node.isInstancedMesh&&old.side===T.DoubleSide;
     const type=leaf?'leaves':node.userData.person!=null?'fabric':effects[node.name]?node.name:'structure';
     const m=new T.MeshStandardMaterial({map:old.map,side:old.side,color:old.color,alphaTest:old.alphaTest,
-      vertexColors:old.vertexColors,roughness:.79,metalness:0});
+      vertexColors:old.vertexColors,roughness:.79,metalness:type==='steel'?.28:0});
     const gain={value:({grass:1.66,reed:1.85,spray:1,leaf:1.27,lettuce:.62,bok:.57})[node.name]||1};
     function wind(s,code){
       s.uniforms.breeze=uni.breeze;s.uniforms.windGain=gain;

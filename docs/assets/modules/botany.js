@@ -1,5 +1,5 @@
-import {TAU,tone} from './geometry.js';
-import {PLANTS} from './catalogue.js';
+import {TAU,tone} from './geometry.js?v=aa8544ea5842';
+import {PLANTS} from './catalogue.js?v=aa8544ea5842';
 
 // All plant forms share the same small set of instanced geometries. Each
 // root has its own stable seed so the plant keeps its silhouette when moved.
