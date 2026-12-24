@@ -1,16 +1,16 @@
 import * as T from './three.module.min.js';
-import {WIDTH,DEPTH,definition,footprint,clamp,buildings} from './site.js?v=aa8544ea5842';
-import {projection,startTurn,stepTurn} from './camera.js?v=aa8544ea5842';
-import {atmosphere} from './atmosphere.js?v=aa8544ea5842';
-import {createSurfaces} from './materials.js?v=aa8544ea5842';
-import {GardenLights} from './lighting.js?v=aa8544ea5842';
-import {makePass} from './finish.js?v=aa8544ea5842';
-import {sunPosition} from './solar.js?v=aa8544ea5842';
-import {slab,clearGroup,canvasOf,texture,floorPlane} from './geometry.js?v=aa8544ea5842';
-import {isCover,postInset,postRadius} from './pieces.js?v=aa8544ea5842';
-import {buildRoof,buildGarden,contactMap,buildFixtures,buildPlanting,gardenChanges} from './architecture.js?v=aa8544ea5842';
-import {buildPeople} from './people.js?v=aa8544ea5842';
-import {peopleFor,ground} from './marks.js?v=aa8544ea5842';
+import {WIDTH,DEPTH,definition,footprint,clamp,buildings} from './site.js?v=a9a6e5c0a0a4';
+import {projection,startTurn,stepTurn} from './camera.js?v=a9a6e5c0a0a4';
+import {atmosphere} from './atmosphere.js?v=a9a6e5c0a0a4';
+import {createSurfaces} from './materials.js?v=a9a6e5c0a0a4';
+import {GardenLights} from './lighting.js?v=a9a6e5c0a0a4';
+import {makePass} from './finish.js?v=a9a6e5c0a0a4';
+import {sunPosition} from './solar.js?v=a9a6e5c0a0a4';
+import {slab,clearGroup,canvasOf,texture,floorPlane} from './geometry.js?v=a9a6e5c0a0a4';
+import {isCover,postInset,postRadius} from './pieces.js?v=a9a6e5c0a0a4';
+import {buildRoof,buildGarden,contactMap,buildFixtures,buildPlanting,gardenChanges} from './architecture.js?v=a9a6e5c0a0a4';
+import {buildPeople} from './people.js?v=a9a6e5c0a0a4';
+import {peopleFor,ground} from './marks.js?v=a9a6e5c0a0a4';
 
 export class GardenView {
   constructor(canvas,source=null) {

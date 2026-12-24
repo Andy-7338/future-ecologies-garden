@@ -1,6 +1,6 @@
-import {W,H,WIDTH,DEPTH,DECK_HEIGHT,ROOF,BORDERS,clamp} from './site.js?v=aa8544ea5842';
-import {equipment,rotatedOffset,EQUIPMENT} from './pieces.js?v=aa8544ea5842';
-import {contains} from './solar.js?v=aa8544ea5842';
+import {W,H,WIDTH,DEPTH,DECK_HEIGHT,ROOF,BORDERS,clamp} from './site.js?v=a9a6e5c0a0a4';
+import {equipment,rotatedOffset,EQUIPMENT} from './pieces.js?v=a9a6e5c0a0a4';
+import {contains} from './solar.js?v=a9a6e5c0a0a4';
 
 // Straight ramp to the existing deck. ADA section 405 uses horizontal run, not
 // surface length. Leave extra run and flat space beyond the US minima.

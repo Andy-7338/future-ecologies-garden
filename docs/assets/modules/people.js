@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
-import {portrait} from './portraits.js?v=aa8544ea5842';
-import {FIGURES,ground} from './marks.js?v=aa8544ea5842';
-import {TAU,tone} from './geometry.js?v=aa8544ea5842';
+import {portrait} from './portraits.js?v=a9a6e5c0a0a4';
+import {FIGURES,ground} from './marks.js?v=a9a6e5c0a0a4';
+import {TAU,tone} from './geometry.js?v=a9a6e5c0a0a4';
 
 // Five original scale figures. Profiles describe sections of a body or
 // garment in its own local frame. Bake the coloured surfaces into one

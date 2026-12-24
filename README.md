@@ -4,13 +4,13 @@
 
 The garden at NYU Shanghai is a long-term initiative aimed at developing the seventh-floor rooftop into a living laboratory for interdisciplinary research and education.
 
-![The example garden with two wheelchair ramps, planting beds, a vine canopy and a timber classroom pergola](docs/assets/pergola.webp)
+![The example garden with two wheelchair ramps, a rock pool and a vine canopy above the teaching area](docs/assets/pergola.webp)
 
 ## Example garden
 
-A path between two ramps runs alongside the bamboo and abelia planters. Meet at the open-air table for four, or sit under the vine canopy at the table for six. The timber pergola shelters 14 classroom seats and a separate demonstration bench.
+The two ramps lead to a row of tea, bamboo and abelia. Past the open-air table for six, paths wind between benches, trees and a small rock pool. Two tables for eight sit under the vine canopy.
 
-The staff garden has four beds of bok choy and lettuce and a tool cabinet. The medicinal beds hold wild chrysanthemum, balloon flower, danshen and fish mint. A clear strip in front of the two compost tumblers gives room to work.
+The medicinal beds grow wild chrysanthemum, balloon flower and fish mint near the three compost tumblers. Six beds on the other side of the teaching area hold bok choy, lettuce and mixed greens. Choose **Labels** in Overview to see the six named areas.
 
 ## Explore and edit
 
@@ -24,7 +24,7 @@ The staff garden has four beds of bok choy and lettuce and a tool cabinet. The m
 ## Furniture and equipment
 
 - **Edit → Furniture → Seating → Table for 4** places a square table with a separate seat on each side.
-- **Edit → Furniture → Equipment → Vegetation canopy** adds a steel frame with four planting pockets, vines and tension wires. Choose a width, depth and height before placing it, or use **Select** to click a post and **Apply size** to adjust that canopy. The example uses a 5 × 5 m frame. Furniture under the canopy stays independently editable.
+- **Edit → Furniture → Equipment → Vegetation canopy** adds a steel frame with four planting pockets, vines and tension wires. Choose a width, depth and height before placing it, or use **Select** to click a post and **Apply size** to adjust that canopy. The example uses a 6 × 4 m frame. Furniture under the canopy stays independently editable.
 
 - **Edit → Furniture → Equipment → Solar stake** adds a small solar light inside a planter. Select the light or its planter to move or remove it. Each light stays with its bed when you move or rotate it.
 - **Edit → Furniture → Equipment → Wheelchair ramp** highlights places along the slab edge where a ramp fits. Choose a green mark. The raised end faces the deck automatically, and the outlines show the flat spaces to keep clear.

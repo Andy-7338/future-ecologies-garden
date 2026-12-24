@@ -1,6 +1,6 @@
-import {MODULES,isBed,W} from './site.js?v=aa8544ea5842';
-import {plantPosition,soilCoordinates} from './plants.js?v=aa8544ea5842';
-import {objectLocked} from './access.js?v=aa8544ea5842';
+import {MODULES,isBed,W} from './site.js?v=a9a6e5c0a0a4';
+import {plantPosition,soilCoordinates} from './plants.js?v=a9a6e5c0a0a4';
+import {objectLocked} from './access.js?v=a9a6e5c0a0a4';
 
 export const stakeTop=bed=>MODULES[bed.kind].height-.065+.58;
 export function stakePoint(bed,p){

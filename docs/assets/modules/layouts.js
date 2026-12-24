@@ -1,12 +1,12 @@
-import {W,H,N,cellsOf,point,occupied,footprint,insidePlot,isBed,FURNISHABLE} from './site.js?v=aa8544ea5842';
-import {equipment,isCover,EQUIPMENT,pieceSpec} from './pieces.js?v=aa8544ea5842';
-import {PLANTS,makeBed,fillBed,optionsFor,cropsFor,plantingKeys} from './plants.js?v=aa8544ea5842';
-import {rng,pick} from './geometry.js?v=aa8544ea5842';
-import {arrange,classroom,surround} from './arrangements.js?v=aa8544ea5842';
-import {placeSet,editObject,splitPatches} from './model.js?v=aa8544ea5842';
-import {objectLocked,spatialMap,pathReport} from './access.js?v=aa8544ea5842';
-import {sunHours,lightCheck} from './light.js?v=aa8544ea5842';
-import {labelsForVariation} from './example.js?v=aa8544ea5842';
+import {W,H,N,cellsOf,point,occupied,footprint,insidePlot,isBed,FURNISHABLE} from './site.js?v=a9a6e5c0a0a4';
+import {equipment,isCover,EQUIPMENT,pieceSpec} from './pieces.js?v=a9a6e5c0a0a4';
+import {PLANTS,makeBed,fillBed,optionsFor,cropsFor,plantingKeys} from './plants.js?v=a9a6e5c0a0a4';
+import {rng,pick} from './geometry.js?v=a9a6e5c0a0a4';
+import {arrange,classroom,surround} from './arrangements.js?v=a9a6e5c0a0a4';
+import {placeSet,editObject,splitPatches} from './model.js?v=a9a6e5c0a0a4';
+import {objectLocked,spatialMap,pathReport} from './access.js?v=a9a6e5c0a0a4';
+import {sunHours,lightCheck} from './light.js?v=a9a6e5c0a0a4';
+import {labelsForVariation,handEdited} from './example.js?v=a9a6e5c0a0a4';
 
 export const STRATEGIES=['Teaching first','Food growing first','Social garden'];
 export const PREFERENCES=[
@@ -30,7 +30,7 @@ function baseFor(doc,options) {
   const {scope,zone,part,protect}=options;
   const full=scope==='new';
   const keep=o=>{
-    if(objectLocked(doc,o)||protect&&o.manual)return true;
+    if(objectLocked(doc,o)||protect&&handEdited(o))return true;
     if(full)return false;
     if(part==='plants'||part==='furniture'&&(isBed(o)||isCover(o)))return true;
     const cells=occupied(o),ids=cells.map(i=>doc.grid[i]),pid=ids[0];
@@ -312,7 +312,7 @@ function changePlanting(builder,config,style) {
   const valid=new Set(targetZones(builder.doc,config).map(p=>p.id));
   const source=builder.doc;
   for(const bed of source.objects) {
-    if(!isBed(bed)||objectLocked(source,bed)||config.protect&&bed.manual)continue;
+    if(!isBed(bed)||objectLocked(source,bed)||config.protect&&handEdited(bed))continue;
     const zone=source.grid[occupied(bed)[0]];
     if(config.scope==='zone'&&(!valid.has(zone)||occupied(bed).some(i=>source.grid[i]!==zone)))continue;
     const hours=sunHours(source,bed,config.date);

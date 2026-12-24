@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {TAU,tone} from './geometry.js?v=aa8544ea5842';
+import {TAU,tone} from './geometry.js?v=a9a6e5c0a0a4';
 
 // Contours in metres around the eye line. The same profile guides the
 // features, so eyelids and brows sit on the cheek instead of floating.

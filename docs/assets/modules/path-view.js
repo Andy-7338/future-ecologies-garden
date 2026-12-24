@@ -1,9 +1,9 @@
 import * as T from './three.module.min.js';
-import {$} from './controls.js?v=aa8544ea5842';
-import {clamp,ROOF,BORDERS,footprint,isBed} from './site.js?v=aa8544ea5842';
-import {isCover} from './pieces.js?v=aa8544ea5842';
-import {DEG} from './solar.js?v=aa8544ea5842';
-import {footfall,step} from './walk.js?v=aa8544ea5842';
+import {$} from './controls.js?v=a9a6e5c0a0a4';
+import {clamp,ROOF,BORDERS,footprint,isBed} from './site.js?v=a9a6e5c0a0a4';
+import {isCover} from './pieces.js?v=a9a6e5c0a0a4';
+import {DEG} from './solar.js?v=a9a6e5c0a0a4';
+import {footfall,step} from './walk.js?v=a9a6e5c0a0a4';
 
 // Keep the editor's orthographic camera intact while walking the model.
 // No viewpoint, camera height or input state is written to the design.
@@ -75,7 +75,7 @@ export class PathView {
     };
     // Start near the planting rows when visible. Probe around the centre
     // if this design blocks the usual positions or the camera is zoomed in.
-    const preferred=[{x:1.65,z:8.75},candidate(.5,.5),{x:9,z:-1}].find(clear);
+    const preferred=[{x:1.65,z:8.75},{x:13.7,z:6.65},candidate(.5,.5),{x:9,z:-1}].find(clear);
     if(preferred)return preferred;
     for(let i=1;i<=5;i++)for(let j=0;j<8*i;j++){
       const a=j*Math.PI/(4*i);

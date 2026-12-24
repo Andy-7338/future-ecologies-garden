@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {rng,canvasOf} from './geometry.js?v=aa8544ea5842';
+import {rng,canvasOf} from './geometry.js?v=a9a6e5c0a0a4';
 
 // Two seamless maps in metres, independent of the camera and sun angle.
 // Fine grain and soft mottling get separate mip levels for the full roof.

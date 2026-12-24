@@ -1,140 +1,45 @@
-import {blank,repaint,editObject} from './model.js?v=aa8544ea5842';
-import {cellsOf,index} from './site.js?v=aa8544ea5842';
-import {makeBed} from './plants.js?v=aa8544ea5842';
-import {equipment} from './pieces.js?v=aa8544ea5842';
-import {writeLabel,movePerson} from './marks.js?v=aa8544ea5842';
+import {blank,repaint,editObject} from './model.js?v=a9a6e5c0a0a4';
+import {cellsOf} from './site.js?v=a9a6e5c0a0a4';
+import {makeBed} from './plants.js?v=a9a6e5c0a0a4';
+import {equipment} from './pieces.js?v=a9a6e5c0a0a4';
+import {writeLabel,movePerson} from './marks.js?v=a9a6e5c0a0a4';
 
-// Each of the default labels describes particular features in its zone.
-// Never carry a sample seating count into an unrelated generated layout.
-const areas=[
-  {text:'Table for 4',x:4,z:5.45,features:['four']},
-  {text:'Vine canopy · 6',x:13.5,z:5,features:['trellis','six']},
-  {text:'Outdoor classroom · 14',x:9,z:11.8,features:['six','eight']},
-  {text:'Staff garden',x:1.7,z:11.6,features:['bok','lettuce','ruby','greens']},
-  {text:'Medicinal plants',x:16,z:11.3,features:['chrysanthemum','balloon','danshen','houttuynia']}
-];
-export function labelsForVariation(source,next){
-  return source.labels.filter(({text,x,z})=>{
-    const area=areas.find(a=>a.text===text&&a.x===x&&a.z===z);
-    if(!area)return true; // Custom, renamed and repositioned annotations stay.
-    const zone=source.grid[index(Math.floor(x*2),Math.floor(z*2))];
-    function matches(doc){
-      return area.features.every(k=>doc.objects.some(o=>
-        (o.kind===k||o.scheme===k)&&source.grid[index(o.x,o.z)]===zone));
-    }
-    return !zone||!matches(source)||matches(next);
-  });
+import {template,openingView} from './example-data.js?v=a9a6e5c0a0a4';
+export {openingView};
+
+// The author placed the objects by hand. Keep that information intact in
+// downloads, but let visitors generate variations on the built-in pieces.
+// An edited object is a new instance and gets normal hand-edit protection.
+// Files opened from the library never go through this registration step.
+const defaults=new WeakSet();
+export const handEdited=o=>o.manual&&!defaults.has(o);
+export function example(site) {
+  const doc=structuredClone(template);
+  if(site)doc.site={...site};
+  for(const o of doc.objects)if(o.kind!=='ramp')defaults.add(o);
+  return doc;
 }
 
-// The two opposed ramps, north planting and paired tumblers retain the
-// coordinates, orientation, planting and object IDs from the starting layout.
-// Units for placements and zoning are 0.5 m cells. Labels use metres.
-export function example(site) {
-  function north(id,x,crop='bamboo'){
-    return {...makeBed('M',x,0,0,crop),manual:true,id};
-  }
-  function fixture(id,kind,x,z,turn){
-    return {...equipment(kind,x,z,turn),manual:true,id};
-  }
-  let doc={...blank(site),name:'Example garden',next:44,objects:[
-    north(2,0),north(3,4),
-    fixture(10,'tumbler',33,28,2),fixture(11,'tumbler',30,28,2),
-    fixture(13,'ramp',0,2,3),fixture(14,'ramp',33,2,1),
-    north(37,8),north(38,12,'abelia'),north(39,32),north(40,28),
-    north(41,24),north(43,20,'abelia')
-  ]};
-  const patches=[];
-  function area(kind,...rects){
-    patches.push({kind,cells:rects.flatMap(r=>cellsOf(...r))});
-  }
-  // An uninterrupted connection between the ramps and a second cross-path
-  // serving the classroom. The two side aisles pass the corner posts.
-  area('path',[0,2,36,3],[16,0,4,16],[0,16,36,3],[8,19,3,11],[25,19,3,11]);
-  area('planting',[0,0,16,2]);
-  area('planting',[20,0,16,2]);
-  area('seating',[0,5,16,11]);
-  area('seating',[20,5,16,11]);
-  area('planting',[0,19,8,11]);
-  area('teaching',[11,19,14,11]);
-  area('planting',[28,19,8,7]);
-  area('service',[28,26,8,4]);
-  const zoned=repaint(doc,patches);
-  if(zoned.conflicts.length)throw Error('The example zones obstruct an existing piece.');
-  doc=zoned.next;
-  function add(o){
-    const {next,error}=editObject(doc,o);
-    if(error)throw Error(o.kind+' at '+o.x+','+o.z+' · '+error);
-    doc=next;
-  }
-  function bed(kind,x,z,scheme,turn=0,light){
-    const o=makeBed(kind,x,z,turn,scheme);
-    if(light)o.stakes=[{u:light[0],v:light[1]}];
-    add(o);
-  }
-
-  // A square table with four separate seats. Two planting heights wrap
-  // the outer corner, interrupted on the south and east for entry.
-  add(equipment('four',6,9));
-  bed('T',0,5,'redbud');
-  bed('M',2,5,'tea');
-  bed('M',6,5,'hydrangea');
-  bed('T',10,5,'osmanthus');
-  bed('M',0,7,'gardenia',1);
-  bed('L',0,11,'fountain',1);
-  bed('L',2,14,'roofiris',0,[1.82,.82]);
-  bed('L',10,14,'flowers',0,[.18,.82]);
-  bed('M',14,10,'fringe',1);
-  bed('T',14,14,'myrtle');
-
-  // A second meeting place, framed by a wire-trained canopy and a
-  // lower border so that the six seats look out across the garden.
-  add({...equipment('trellis',22,5),size:{width:5,depth:5,height:3.05}});
-  add(equipment('six',25,8));
-  bed('M',20,5,'abelia',1);
-  bed('L',20,12,'pink',1,[1.82,.82]);
-  bed('T',34,5,'crabapple');
-  bed('M',34,7,'gardenia',1);
-  bed('M',34,11,'spirea',1);
-  bed('L',26,14,'liriope',0,[.18,.82]);
-
-  // A clear central teaching aisle, fourteen seats and a separate
-  // demonstration bench. The slatted timber above also carries lights.
-  add({...equipment('pergola',11,19),size:{width:7,depth:5.5,height:3.14}});
-  add(equipment('six',12,22));
-  add(equipment('eight',19,22));
-  add(equipment('longWork',16,28,2));
-  bed('M',12,28,'salvia');
-  bed('M',20,28,'salvia');
-
-  // The staff plot has two continuous runs with access to both sides.
-  bed('L',0,19,'bok',1);
-  bed('L',0,23,'lettuce',1);
-  bed('M',5,19,'ruby',1,[.18,.18]);
-  bed('M',5,23,'greens',1);
-  bed('L',0,28,'marigold');
-  add(equipment('tools',5,29,2));
-
-  // Four medicinal species in separate beds, leaving the full service
-  // strip north of the two compost tumblers free.
-  bed('L',28,19,'chrysanthemum',0,[.18,.18]);
-  bed('L',32,19,'balloon');
-  bed('M',28,24,'danshen');
-  bed('M',32,24,'houttuynia');
-
-  for(const {text,x,z} of areas){
-    const label=writeLabel(doc,null,{text,x,z});
-    if(label.error)throw Error(label.error);
-    doc=label.next;
-  }
-  // Keep the approaches to the ramps clear. These are movable figures,
-  // independent of the planting, seating and teaching capacity.
-  for(const [id,x,z,angle] of [[0,8.85,13.55,168],[1,1.9,12.7,266],[2,15.25,4.7,78],
-    [3,17.4,11.55,154],[4,-1.55,3.35,226]]){
-    const person=movePerson(doc,id,{x,z,angle});
-    if(person.error)throw Error(person.error);
-    doc=person.next;
-  }
-  return doc;
+// Several of the example labels sit in an aisle or beside the feature
+// they describe. Follow the actual pieces, not the cell under the text.
+const landmarks={
+  'Water feature':[165],
+  'Vine canopy':[64],
+  'Productive garden':[84,85,95,96,107,108],
+  'Medicinal plants':[93,94,99,118],
+  'Compost Area':[102,103,142],
+  'Teaching area':[153,154]
+};
+export function labelsForVariation(source,next){
+  return source.labels.filter(({id,text,x,z})=>{
+    const ids=landmarks[text];
+    if(!Array.isArray(ids)||!template.labels.some(l=>l.id===id&&l.text===text&&l.x===x&&l.z===z))return true;
+    const matches=doc=>ids.some(key=>{
+      const original=template.objects.find(o=>o.id===key);
+      return original&&doc.objects.some(o=>o.id===key&&o.kind===original.kind&&o.scheme===original.scheme);
+    });
+    return !matches(source)||matches(next);
+  });
 }
 
 // A second, fully editable design for exploring the expanded library. The

@@ -1,8 +1,8 @@
 // The still image and the live orbit share the same camera and geometry.
 const aspect=1.6,period=120000;
 export async function makePreview(canvas){
-  const [{GardenView},{example},{ROOF}]=await Promise.all([
-    import('./modules/view.js?v=aa8544ea5842'),import('./modules/example.js?v=aa8544ea5842'),import('./modules/site.js?v=aa8544ea5842')
+  const [{GardenView},{example,openingView},{ROOF}]=await Promise.all([
+    import('./modules/view.js?v=a9a6e5c0a0a4'),import('./modules/example.js?v=a9a6e5c0a0a4'),import('./modules/site.js?v=a9a6e5c0a0a4')
   ]);
   // Find the midpoint of the outline on each camera axis. The west wing
   // otherwise swings out of frame centre as the roof turns. Average nearby
@@ -49,6 +49,7 @@ export async function makePreview(canvas){
   view.renderer.setClearColor(0xffffff,1);
   view.light.shadow.mapSize.set(2048,2048);
   view.setDocument(example());
+  view.setSun(openingView.iso,openingView.minutes);
   // One fixed orthographic scale fits the diagonal at every angle.
   const half=20.4;
   Object.assign(view.camera,{left:-half,right:half,top:half/aspect,bottom:-half/aspect});

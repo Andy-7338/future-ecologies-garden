@@ -1,7 +1,7 @@
-import {ZONES} from './site.js?v=aa8544ea5842';
-import {STRATEGIES,PREFERENCES} from './layouts.js?v=aa8544ea5842';
-import {button,header,toggle,segment,number,press,showDetails,square} from './controls.js?v=aa8544ea5842';
-import {icon} from './icons.js?v=aa8544ea5842';
+import {ZONES} from './site.js?v=a9a6e5c0a0a4';
+import {STRATEGIES,PREFERENCES} from './layouts.js?v=a9a6e5c0a0a4';
+import {button,header,toggle,segment,number,press,showDetails,square} from './controls.js?v=a9a6e5c0a0a4';
+import {icon} from './icons.js?v=a9a6e5c0a0a4';
 const note=txt=>'<p class="small">'+txt+'</p>';
 function row(option,index,active,specific) {
   const {beds,seats,pieces}=specific?option.local:option.counts;

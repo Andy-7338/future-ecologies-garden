@@ -1,11 +1,11 @@
-import {MODULES,isBed} from './site.js?v=aa8544ea5842';
-import {objectLocked} from './access.js?v=aa8544ea5842';
-import {PLANTS,plantReferences,matchesPlant,CATEGORIES,RANGE} from './catalogue.js?v=aa8544ea5842';
-import {optionsFor,cropsFor,plantingName,fillBed,makeBed} from './plants.js?v=aa8544ea5842';
-import {icon} from './icons.js?v=aa8544ea5842';
-import {button,thumb,terms,press,check,escapeText} from './controls.js?v=aa8544ea5842';
-import {modal} from './modal.js?v=aa8544ea5842';
-import {illustrations} from './thumbnails.js?v=aa8544ea5842';
+import {MODULES,isBed} from './site.js?v=a9a6e5c0a0a4';
+import {objectLocked} from './access.js?v=a9a6e5c0a0a4';
+import {PLANTS,plantReferences,matchesPlant,CATEGORIES,RANGE} from './catalogue.js?v=a9a6e5c0a0a4';
+import {optionsFor,cropsFor,plantingName,fillBed,makeBed} from './plants.js?v=a9a6e5c0a0a4';
+import {icon} from './icons.js?v=a9a6e5c0a0a4';
+import {button,thumb,terms,press,check,escapeText} from './controls.js?v=a9a6e5c0a0a4';
+import {modal} from './modal.js?v=a9a6e5c0a0a4';
+import {illustrations} from './thumbnails.js?v=a9a6e5c0a0a4';
 
 const total=Object.keys(PLANTS).length;
 const sizes=p=>[...p.beds].map(b=>MODULES[b].name).join(', ');

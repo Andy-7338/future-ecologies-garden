@@ -1,11 +1,11 @@
-import {modal} from './modal.js?v=aa8544ea5842';
-import {escapeText,button,square,segment,swatch} from './controls.js?v=aa8544ea5842';
-import {counts} from './layouts.js?v=aa8544ea5842';
-import {clockText} from './solar.js?v=aa8544ea5842';
-import {ZONES} from './site.js?v=aa8544ea5842';
-import {studyDate} from './design-file.js?v=aa8544ea5842';
-import {DesignView} from './design-view.js?v=aa8544ea5842';
-import {stepTurn} from './camera.js?v=aa8544ea5842';
+import {modal} from './modal.js?v=a9a6e5c0a0a4';
+import {escapeText,button,square,segment,swatch} from './controls.js?v=a9a6e5c0a0a4';
+import {counts} from './layouts.js?v=a9a6e5c0a0a4';
+import {clockText} from './solar.js?v=a9a6e5c0a0a4';
+import {ZONES} from './site.js?v=a9a6e5c0a0a4';
+import {studyDate} from './design-file.js?v=a9a6e5c0a0a4';
+import {DesignView} from './design-view.js?v=a9a6e5c0a0a4';
+import {stepTurn} from './camera.js?v=a9a6e5c0a0a4';
 
 function panel(items,i){
   const options=items.map(({data},index)=>'<option value="'+index+'">'+

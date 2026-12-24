@@ -1,12 +1,12 @@
 import * as T from './three.module.min.js';
-import {ROOF,DECK_HEIGHT,MODULES,BORDERS,footprint} from './site.js?v=aa8544ea5842';
-import {Batch,canvasOf,texture,rng,tone,pick,floorPlane} from './geometry.js?v=aa8544ea5842';
-import {specimen,borderPlanting} from './foliage.js?v=aa8544ea5842';
-import {plantPosition} from './plants.js?v=aa8544ea5842';
-import {isCover,pieceSpec,postInset,postRadius} from './pieces.js?v=aa8544ea5842';
-import {solarStake} from './equipment.js?v=aa8544ea5842';
-import {foundation} from './surfaces.js?v=aa8544ea5842';
-import {buildPiece} from './furniture.js?v=aa8544ea5842';
+import {ROOF,DECK_HEIGHT,MODULES,BORDERS,footprint} from './site.js?v=a9a6e5c0a0a4';
+import {Batch,canvasOf,texture,rng,tone,pick,floorPlane} from './geometry.js?v=a9a6e5c0a0a4';
+import {specimen,borderPlanting} from './foliage.js?v=a9a6e5c0a0a4';
+import {plantPosition} from './plants.js?v=a9a6e5c0a0a4';
+import {isCover,pieceSpec,postInset,postRadius} from './pieces.js?v=a9a6e5c0a0a4';
+import {solarStake} from './equipment.js?v=a9a6e5c0a0a4';
+import {foundation} from './surfaces.js?v=a9a6e5c0a0a4';
+import {buildPiece} from './furniture.js?v=a9a6e5c0a0a4';
 
 const LINER='#e4e5e0',SOIL='#554137';
 export function frame(B,x,y,z,w,d,h,t,color) {

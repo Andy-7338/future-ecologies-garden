@@ -1,7 +1,7 @@
-import {footprint,MODULES} from './site.js?v=aa8544ea5842';
-import {pieceSpec} from './pieces.js?v=aa8544ea5842';
-import {PLANTS,plantHeight,plantingKeys} from './plants.js?v=aa8544ea5842';
-import {sunPosition,existingShadows,contains} from './solar.js?v=aa8544ea5842';
+import {footprint,MODULES} from './site.js?v=a9a6e5c0a0a4';
+import {pieceSpec} from './pieces.js?v=a9a6e5c0a0a4';
+import {PLANTS,plantHeight,plantingKeys} from './plants.js?v=a9a6e5c0a0a4';
+import {sunPosition,existingShadows,contains} from './solar.js?v=a9a6e5c0a0a4';
 
 // Quick single-bed light check, separate from the live shadow map.
 // Use the Shanghai study date and the bed's own planting height. The

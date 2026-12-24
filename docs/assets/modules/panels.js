@@ -1,13 +1,13 @@
-import {ZONES,MODULES,FURNISHABLE,squareMetres,isBed,footprint,objectName} from './site.js?v=aa8544ea5842';
-import {EQUIPMENT,pieces,dimensions,isCover,coverDraft,pieceSpec} from './pieces.js?v=aa8544ea5842';
-import {objectLocked,pathReport} from './access.js?v=aa8544ea5842';
-import {PLANTS,bedContents,makeBed,plantingKeys} from './plants.js?v=aa8544ea5842';
-import {plantChooser,activePlant} from './plant-library.js?v=aa8544ea5842';
-import {lightCheck} from './light.js?v=aa8544ea5842';
-import {surround} from './arrangements.js?v=aa8544ea5842';
-import {STUDY_DAYS,clockText,dayText} from './solar.js?v=aa8544ea5842';
-import {button,header,showDetails,divider,press,thumb,toggle,number,segment,square,swatch,check,terms} from './controls.js?v=aa8544ea5842';
-import {icon} from './icons.js?v=aa8544ea5842';
+import {ZONES,MODULES,FURNISHABLE,squareMetres,isBed,footprint,objectName} from './site.js?v=a9a6e5c0a0a4';
+import {EQUIPMENT,pieces,dimensions,isCover,coverDraft,pieceSpec} from './pieces.js?v=a9a6e5c0a0a4';
+import {objectLocked,pathReport} from './access.js?v=a9a6e5c0a0a4';
+import {PLANTS,bedContents,makeBed,plantingKeys} from './plants.js?v=a9a6e5c0a0a4';
+import {plantChooser,activePlant} from './plant-library.js?v=a9a6e5c0a0a4';
+import {lightCheck} from './light.js?v=a9a6e5c0a0a4';
+import {surround} from './arrangements.js?v=a9a6e5c0a0a4';
+import {STUDY_DAYS,clockText,dayText} from './solar.js?v=a9a6e5c0a0a4';
+import {button,header,showDetails,divider,press,thumb,toggle,number,segment,square,swatch,check,terms} from './controls.js?v=a9a6e5c0a0a4';
+import {icon} from './icons.js?v=a9a6e5c0a0a4';
 
 export function zonePanel(doc,ui) {
   const p=doc.patches[ui.patch];

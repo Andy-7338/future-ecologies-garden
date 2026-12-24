@@ -1,10 +1,10 @@
-import {N,MODULES,ZONES,insidePlot} from './site.js?v=aa8544ea5842';
-import {EQUIPMENT,isCover,sizeError} from './pieces.js?v=aa8544ea5842';
-import {MIXES,PLANTS,plantError,cropsFor} from './plants.js?v=aa8544ea5842';
-import {FIGURES,roofPoint,cleanLabel,MAX_LABELS} from './marks.js?v=aa8544ea5842';
-import {stakeError} from './stakes.js?v=aa8544ea5842';
-import {arrangementError} from './access.js?v=aa8544ea5842';
-import {DEFAULTS} from './layouts.js?v=aa8544ea5842';
+import {N,MODULES,ZONES,insidePlot} from './site.js?v=a9a6e5c0a0a4';
+import {EQUIPMENT,isCover,sizeError} from './pieces.js?v=a9a6e5c0a0a4';
+import {MIXES,PLANTS,plantError,cropsFor} from './plants.js?v=a9a6e5c0a0a4';
+import {FIGURES,roofPoint,cleanLabel,MAX_LABELS} from './marks.js?v=a9a6e5c0a0a4';
+import {stakeError} from './stakes.js?v=a9a6e5c0a0a4';
+import {arrangementError} from './access.js?v=a9a6e5c0a0a4';
+import {DEFAULTS} from './layouts.js?v=a9a6e5c0a0a4';
 
 // Only serializable project data goes into a design file. Library IDs,
 // thumbnails, browser state and transient tools stay on the device.

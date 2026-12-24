@@ -1,4 +1,4 @@
-import {ROOF,WIDTH,DEPTH,clamp} from './site.js?v=aa8544ea5842';
+import {ROOF,WIDTH,DEPTH,clamp} from './site.js?v=a9a6e5c0a0a4';
 
 const RIGHT_ANGLE=Math.PI/2;
 const plot=[[0,0],[WIDTH,0],[WIDTH,DEPTH],[0,DEPTH]];

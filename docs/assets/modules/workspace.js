@@ -1,17 +1,17 @@
-import {GardenView} from './view.js?v=aa8544ea5842';
-import {History,blank} from './model.js?v=aa8544ea5842';
-import {generate} from './layouts.js?v=aa8544ea5842';
-import {example,study} from './example.js?v=aa8544ea5842';
-import {clamp} from './site.js?v=aa8544ea5842';
-import {icon} from './icons.js?v=aa8544ea5842';
-import {spatialMap} from './access.js?v=aa8544ea5842';
-import {DEG,clockText,dayText} from './solar.js?v=aa8544ea5842';
-import {paintMarks,labelPanel,labelTools,markPanel,markTools} from './annotations.js?v=aa8544ea5842';
-import {paintHUD,paintSurface} from './map.js?v=aa8544ea5842';
-import {illustrations} from './thumbnails.js?v=aa8544ea5842';
-import {$,button} from './controls.js?v=aa8544ea5842';
-import {zonePanel,zoneTools,selectedPanel,selectTools,planterPanel,planterTools,furniturePanel,furnitureTools,sunPanel} from './panels.js?v=aa8544ea5842';
-import {generatePanel,generateTools} from './proposals.js?v=aa8544ea5842';
+import {GardenView} from './view.js?v=a9a6e5c0a0a4';
+import {History,blank} from './model.js?v=a9a6e5c0a0a4';
+import {generate} from './layouts.js?v=a9a6e5c0a0a4';
+import {example,study,openingView} from './example.js?v=a9a6e5c0a0a4';
+import {clamp} from './site.js?v=a9a6e5c0a0a4';
+import {icon} from './icons.js?v=a9a6e5c0a0a4';
+import {spatialMap} from './access.js?v=a9a6e5c0a0a4';
+import {DEG,clockText,dayText} from './solar.js?v=a9a6e5c0a0a4';
+import {paintMarks,labelPanel,labelTools,markPanel,markTools} from './annotations.js?v=a9a6e5c0a0a4';
+import {paintHUD,paintSurface} from './map.js?v=a9a6e5c0a0a4';
+import {illustrations} from './thumbnails.js?v=a9a6e5c0a0a4';
+import {$,button} from './controls.js?v=a9a6e5c0a0a4';
+import {zonePanel,zoneTools,selectedPanel,selectTools,planterPanel,planterTools,furniturePanel,furnitureTools,sunPanel} from './panels.js?v=a9a6e5c0a0a4';
+import {generatePanel,generateTools} from './proposals.js?v=a9a6e5c0a0a4';
 
 export const compact=()=>matchMedia('(max-width:860px),(max-height:510px)').matches;
 const all=s=>[...document.querySelectorAll(s)];
@@ -61,6 +61,7 @@ export class Workspace {
     this.view=new GardenView($('#model'));
     this.view.drawers.push(()=>this.hud());
     this.view.setDocument(this.doc);
+    if(!design)this.showExampleView();
     this.spatial=spatialMap(this.doc);
     const resize=()=>{
       if(compact()!==this.wasCompact)this.render();
@@ -71,6 +72,13 @@ export class Workspace {
     window.addEventListener('resize',resize);
     new ResizeObserver(()=>this.layout()).observe($('#dock'));
     $('#loading').hidden=true;
+  }
+  showExampleView(){
+    const {people,showLabels,grid,iso,minutes,lamps=true,...camera}=openingView;
+    Object.assign(this.ui,{people,showLabels,grid,lamps});
+    this.view.restoreFrame(camera);
+    this.view.lamps=lamps;
+    this.view.setSun(iso,minutes);
   }
   get doc(){return this.history.doc;}
   get selected(){return this.doc.objects.filter(o=>this.ui.objects.includes(o.id));}

@@ -1,4 +1,4 @@
-import {TAU,tone,pick} from './geometry.js?v=aa8544ea5842';
+import {TAU,tone,pick} from './geometry.js?v=a9a6e5c0a0a4';
 
 // The front is local +z. Leave the sides flat so adjacent one-metre
 // modules can form a continuous run of three timber seating levels.

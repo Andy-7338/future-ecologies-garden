@@ -1,17 +1,17 @@
-import {Workspace,compact} from './workspace.js?v=aa8544ea5842';
-import {setStake} from './stakes.js?v=aa8544ea5842';
-import {findMark} from './annotations.js?v=aa8544ea5842';
-import {writeLabel,movePerson,FIGURES,cleanLabel} from './marks.js?v=aa8544ea5842';
-import {blank,repaint,updatePatch,placeSet,groupEdit,editObject} from './model.js?v=aa8544ea5842';
-import {example} from './example.js?v=aa8544ea5842';
-import {isBed,ZONES,MODULES,footprint,objectName} from './site.js?v=aa8544ea5842';
-import {makeBed,fillBed,withPlants,optionsFor,individual,plantingName,plantingKeys} from './plants.js?v=aa8544ea5842';
-import {equipment,coverDraft,isCover,sizeError} from './pieces.js?v=aa8544ea5842';
-import {surround} from './arrangements.js?v=aa8544ea5842';
-import {decide} from './dialogs.js?v=aa8544ea5842';
-import {lightCheck} from './light.js?v=aa8544ea5842';
-import {dayText} from './solar.js?v=aa8544ea5842';
-import {generate} from './layouts.js?v=aa8544ea5842';
+import {Workspace,compact} from './workspace.js?v=a9a6e5c0a0a4';
+import {setStake} from './stakes.js?v=a9a6e5c0a0a4';
+import {findMark} from './annotations.js?v=a9a6e5c0a0a4';
+import {writeLabel,movePerson,FIGURES,cleanLabel} from './marks.js?v=a9a6e5c0a0a4';
+import {blank,repaint,updatePatch,placeSet,groupEdit,editObject} from './model.js?v=a9a6e5c0a0a4';
+import {example} from './example.js?v=a9a6e5c0a0a4';
+import {isBed,ZONES,MODULES,footprint,objectName} from './site.js?v=a9a6e5c0a0a4';
+import {makeBed,fillBed,withPlants,optionsFor,individual,plantingName,plantingKeys} from './plants.js?v=a9a6e5c0a0a4';
+import {equipment,coverDraft,isCover,sizeError} from './pieces.js?v=a9a6e5c0a0a4';
+import {surround} from './arrangements.js?v=a9a6e5c0a0a4';
+import {decide} from './dialogs.js?v=a9a6e5c0a0a4';
+import {lightCheck} from './light.js?v=a9a6e5c0a0a4';
+import {dayText} from './solar.js?v=a9a6e5c0a0a4';
+import {generate} from './layouts.js?v=a9a6e5c0a0a4';
 
 export class Edits extends Workspace {
   clearSelection() {
@@ -33,8 +33,10 @@ export class Edits extends Workspace {
     this.render();this.notify((action==='undo'?'Undid ':'Redid ')+label+'.');
   }
   load(which) {
-    this.tool('select');this.view.top=false;this.view.quarter=0;this.view.fit();
+    this.tool('select');
     const make=which==='blank'?blank:example;
+    if(make===example)this.showExampleView();
+    else {this.view.top=false;this.view.quarter=0;this.view.fit();}
     this.commit(make(this.doc.site),make===blank?'start blank':'load example','preset');
     this.notify('Use Undo to return to the previous layout.');
   }
